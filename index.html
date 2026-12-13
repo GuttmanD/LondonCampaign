@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>הדרך ללונדון ✈️</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; font-family: 'Rubik', sans-serif; }
+body {
+background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+color: #fff;
+margin: 0;
+padding: 20px;
+min-height: 100vh;
+display: flex;
+justify-content: center;
+align-items: center;
+}
+.container {
+background: rgba(255, 255, 255, 0.1);
+backdrop-filter: blur(10px);
+border-radius: 24px;
+padding: 30px;
+max-width: 600px;
+width: 100%;
+box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+border: 1px solid rgba(255,255,255,0.2);
+}
+h1 { text-align: center; font-size: 2rem; margin-top: 0; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+/* מסלול הטיסה */
+.flight-track {
+position: relative;
+background: rgba(255,255,255,0.2);
+height: 60px;
+border-radius: 30px;
+margin: 40px 0;
+display: flex;
+align-items: center;
+padding: 0 20px;
+}
+.flag { font-size: 2rem; z-index: 2; }
+.track-line {
+position: absolute;
+left: 50px;
+right: 50px;
+height: 4px;
+border-top: 3px dashed rgba(255,255,255,0.5);
+}
+.plane {
+position: absolute;
+font-size: 2.2rem;
+transition: all 1s ease-in-out;
+transform: translateY(-50%) scaleX(-1);
+top: 50%;
+z-index: 3;
+}
+
+/* קופסאות נתונים */
+.stats-grid {
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 15px;
+margin-bottom: 25px;
+}
+.stat-card {
+background: rgba(0, 0, 0, 0.2);
+padding: 15px;
+border-radius: 16px;
+text-align: center;
+}
+.stat-value { font-size: 1.6rem; font-weight: 800; color: #ffd700; margin-top: 5px; }
+.stat-label { font-size: 0.9rem; opacity: 0.8; }
+
+/* פס התקדמות */
+.progress-container { margin: 20px 0; }
+.progress-bar-bg {
+background: rgba(0,0,0,0.3);
+height: 20px;
+border-radius: 10px;
+overflow: hidden;
+margin-top: 8px;
+}
+.progress-bar-fill {
+background: linear-gradient(90deg, #11998e, #38ef7d);
+height: 100%;
+width: 0%;
+transition: width 1s ease;
+border-radius: 10px;
+}
+
+/* אבני דרך */
+.milestones { margin-top: 30px; }
+.milestone-item {
+display: flex;
+align-items: center;
+background: rgba(255,255,255,0.05);
+margin-bottom: 10px;
+padding: 12px 16px;
+border-radius: 12px;
+transition: 0.3s;
+}
+.milestone-item.reached {
+background: rgba(56, 239, 125, 0.2);
+border: 1px solid #38ef7d;
+}
+.milestone-icon { font-size: 1.5rem; margin-left: 12px; }
+.milestone-text { flex-grow: 1; font-weight: 600; }
+.milestone-amount { font-weight: 800; color: #ffd700; }
+
+/* הודעה חגיגית */
+.celebration {
+background: #ffd700;
+color: #000;
+padding: 15px;
+border-radius: 12px;
+text-align: center;
+font-weight: bold;
+margin-bottom: 20px;
+display: none;
+animation: pulse 1.5s infinite;
+}
+@keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.02); } 100% { transform: scale(1); } }
+</style>
+
+<meta name="NetsparkQuiltingResult" total-length="8606" removed="0" rules-found="w2676,w3473,w4838,w4839,w33904,w33989,w34011,w3228,w34174,w34175,w22828,w2598" />
+</head>
+<body>
+
+<div class="container">
+<h1>הדרך ללונדון ✈️</h1>
+
+<div id="celebration-box" class="celebration"></div>
+
+<!-- מסלול הטיסה -->
+<div class="flight-track">
+<span class="flag">🇮🇱</span>
+<div class="track-line"></div>
+<div id="plane" class="plane" style="right: 10%;">✈️</div>
+<span class="flag" style="margin-right: auto;">🇬🇧</span>
+</div>
+
+<!-- נתונים מרכזיים -->
+<div class="stats-grid">
+<div class="stat-card">
+<div class="stat-label">סכום שנצבר</div>
+<div class="stat-value" id="current-amount">0 ₪</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">רצף לימודים 🔥</div>
+<div class="stat-value" id="streak">0 ימים</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">לאבן הדרך הבאה</div>
+<div class="stat-value" id="next-milestone-diff">0 ₪</div>
+</div>
+<div class="stat-card">
+<div class="stat-label">הערכת זמן לטיסה</div>
+<div class="stat-value" id="eta-text">--</div>
+</div>
+</div>
+
+<!-- פס התקדמות -->
+<div class="progress-container">
+<div style="display: flex; justify-content: space-between; font-weight: 600;">
+<span>התקדמות ללונדון</span>
+<span id="progress-percent">0%</span>
+</div>
+<div class="progress-bar-bg">
+<div id="progress-fill" class="progress-bar-fill"></div>
+</div>
+</div>
+
+<!-- אבני דרך -->
+<h3>🎯 אבני דרך בדרך ליעד</h3>
+<div class="milestones" id="milestones-list"></div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+// הגדרות Firebase - יש להחליף בנתונים שתקבל מהקונסולה
+const firebaseConfig = {
+  apiKey: "AIzaSyASnsmjmup-z0fSugC32wzMkWQsf_zCv74",
+  authDomain: "london-trip-3862a.firebaseapp.com",
+  databaseURL: "https://london-trip-3862a-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "london-trip-3862a",
+  storageBucket: "london-trip-3862a.firebasestorage.app",
+  messagingSenderId: "643301360857",
+  appId: "1:643301360857:web:bbebd8ff5122cf68c2aac8"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const MILESTONES = [
+{ amount: 1000, text: "הדרכון הראשון בדרך 🛂" },
+{ amount: 2500, text: "כבר ממש מרגישים את לונדון 🎡" },
+{ amount: 5000, text: "חצי הדרך! 🇬🇧" },
+{ amount: 7500, text: "לונדון כבר באופק! ✈️" },
+{ amount: 10000, text: "לונדון, אנחנו מגיעים! 🎉" }
+];
+
+// האזנה בזמן אמת לשינויים בנתונים
+db.ref('data').on('value', (snapshot) => {
+const data = snapshot.val() || {};
+const target = data.targetAmount || 10000;
+const current = data.currentAmount || 0;
+const streak = data.streak || 0;
+const dailyValue = data.dailyValue || 30;
+const history = data.history || {};
+
+// עדכון סכומים ורצף
+document.getElementById('current-amount').innerText = `${current.toLocaleString()} ₪ / ${target.toLocaleString()} ₪`;
+document.getElementById('streak').innerText = `${streak} ימים`;
+
+// חישוב אחוזים
+const percent = Math.min(Math.round((current / target) * 100), 100);
+document.getElementById('progress-percent').innerText = `${percent}%`;
+document.getElementById('progress-fill').style.width = `${percent}%`;
+
+// הזזת המטוס במסלול (בין 10% ל-85% מימין לשמאל)
+const planeRightPos = 10 + (percent * 0.75);
+document.getElementById('plane').style.right = `${planeRightPos}%`;
+
+// חישוב אבן דרך הבאה
+const nextMilestone = MILESTONES.find(m => current < m.amount);
+if (nextMilestone) {
+const diff = nextMilestone.amount - current;
+document.getElementById('next-milestone-diff').innerText = `${diff.toLocaleString()} ₪`;
+} else {
+document.getElementById('next-milestone-diff').innerText = "הגעת ליעד! 🎉";
+}
+
+// חישוב הערכת זמן ריאלית (מבוסס על קצב של 20 ימי לימוד בחודש = 600 ש"ח לחודש)
+const remaining = Math.max(0, target - current);
+if (remaining === 0) {
+document.getElementById('eta-text').innerText = "אורזים מזוודות! 🧳";
+} else {
+const remainingDaysNeeded = Math.ceil(remaining / dailyValue);
+const monthsNeeded = (remainingDaysNeeded / 20).toFixed(1); // מניח ~20 ימי לימוד בחודש
+document.getElementById('eta-text').innerText = `כ-${monthsNeeded} חודשים`;
+}
+
+// רינדור אבני הדרך
+const milestonesList = document.getElementById('milestones-list');
+milestonesList.innerHTML = '';
+let latestReachedText = '';
+
+MILESTONES.forEach(m => {
+const isReached = current >= m.amount;
+if (isReached) latestReachedText = m.text;
+
+const item = document.createElement('div');
+item.className = `milestone-item ${isReached ? 'reached' : ''}`;
+item.innerHTML = `
+<div class="milestone-icon">${isReached ? '✅' : '🏁'}</div>
+<div class="milestone-text">${m.text}</div>
+<div class="milestone-amount">${m.amount.toLocaleString()} ₪</div>
+`;
+milestonesList.appendChild(item);
+});
+
+// הצגת הודעה חגיגית אם הושגה אבן דרך
+const celebrationBox = document.getElementById('celebration-box');
+if (latestReachedText && current > 0) {
+celebrationBox.style.display = 'block';
+celebrationBox.innerText = `🏆 הושגה אבן דרך: ${latestReachedText}`;
+} else {
+celebrationBox.style.display = 'none';
+}
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניהול אבא — הדרך ללונדון</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; font-family: 'Rubik', sans-serif; }
+body {
+background: #f4f6f9;
+color: #333;
+margin: 0;
+padding: 20px;
+display: flex;
+justify-content: center;
+}
+.admin-card {
+background: white;
+border-radius: 20px;
+padding: 25px;
+max-width: 450px;
+width: 100%;
+box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+h2 { text-align: center; color: #1e3c72; margin-top: 0; }
+.btn {
+width: 100%;
+padding: 16px;
+border: none;
+border-radius: 14px;
+font-size: 1.1rem;
+font-weight: bold;
+cursor: pointer;
+margin-bottom: 12px;
+transition: 0.2s;
+}
+.btn-approve { background: #28a745; color: white; }
+.btn-approve:hover { background: #218838; }
+.btn-cancel { background: #dc3545; color: white; }
+.btn-cancel:hover { background: #c82333; }
+.info-box {
+background: #e9ecef;
+padding: 15px;
+border-radius: 12px;
+margin-bottom: 20px;
+text-align: center;
+}
+input {
+width: 100%;
+padding: 12px;
+margin-bottom: 12px;
+border: 1px solid #ccc;
+border-radius: 8px;
+}
+.hidden { display: none; }
+.history-list { max-height: 200px; overflow-y: auto; margin-top: 15px; border-top: 1px solid #eee; padding-top: 10px; }
+.history-item { display: flex; justify-content: space-between; padding: 8px 0; font-size: 0.9rem; border-bottom: 1px solid #f9f9f9; }
+</style>
+
+<meta name="NetsparkQuiltingResult" total-length="6512" removed="0" rules-found="w2676,w3473,w33904,w3056,w33989,w20554,w34011,w11964" />
+</head>
+<body>
+
+<div class="admin-card">
+<h2>👨‍👦 ניהול אבא — הדרך ללונדון</h2>
+
+<!-- מסך התחברות -->
+<div id="auth-section">
+<p style="text-align:center;">התחבר כדי לאשר ימי לימודים:</p>
+<input type="email" id="email" placeholder="אימייל">
+<input type="password" id="password" placeholder="סיסמה">
+<button class="btn btn-approve" onclick="login()">התחבר</button>
+</div>
+
+<!-- מסך שליטה (מוצג רק לאחר התחברות) -->
+<div id="dashboard-section" class="hidden">
+<div class="info-box">
+<div>יתרה נוכחית: <strong id="admin-amount">0 ₪</strong></div>
+<div>רצף נוכחי: <strong id="admin-streak">0 ימים</strong></div>
+<div>ערך יום לימודים: <strong id="admin-daily">30 ₪</strong></div>
+</div>
+
+<button class="btn btn-approve" onclick="approveDay()">✅ אשר יום לימודים (+30 ₪)</button>
+<button class="btn btn-cancel" onclick="cancelLastDay()">↩️ בטל אישור אחרון</button>
+
+<h3>📅 היסטוריית אישורים</h3>
+<div class="history-list" id="history-list"></div>
+
+<button style="background:none; border:none; color:#888; width:100%; margin-top:20px; cursor:pointer;" onclick="logout()">התנתק</button>
+</div>
+</div>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-auth.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyASnsmjmup-z0fSugC32wzMkWQsf_zCv74",
+  authDomain: "london-trip-3862a.firebaseapp.com",
+  databaseURL: "https://london-trip-3862a-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "london-trip-3862a",
+  storageBucket: "london-trip-3862a.firebasestorage.app",
+  messagingSenderId: "643301360857",
+  appId: "1:643301360857:web:bbebd8ff5122cf68c2aac8"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.database();
+
+let globalData = {};
+
+// ניהול סשן התחברות
+auth.onAuthStateChanged(user => {
+if (user) {
+document.getElementById('auth-section').classList.add('hidden');
+document.getElementById('dashboard-section').classList.remove('hidden');
+loadData();
+} else {
+document.getElementById('auth-section').classList.remove('hidden');
+document.getElementById('dashboard-section').classList.add('hidden');
+}
+});
+
+function login() {
+const email = document.getElementById('email').value;
+const pass = document.getElementById('password').value;
+auth.signInWithEmailAndPassword(email, pass).catch(err => alert("שגיאה בהתחברות: " + err.message));
+}
+
+function logout() { auth.signOut(); }
+
+function loadData() {
+db.ref('data').on('value', snapshot => {
+globalData = snapshot.val() || {
+targetAmount: 10000,
+currentAmount: 0,
+streak: 0,
+dailyValue: 30,
+history: []
+};
+
+document.getElementById('admin-amount').innerText = `${globalData.currentAmount || 0} ₪`;
+document.getElementById('admin-streak').innerText = `${globalData.streak || 0} ימים`;
+document.getElementById('admin-daily').innerText = `${globalData.dailyValue || 30} ₪`;
+
+renderHistory(globalData.history || []);
+});
+}
+
+function approveDay() {
+const daily = globalData.dailyValue || 30;
+const newAmount = (globalData.currentAmount || 0) + daily;
+const newStreak = (globalData.streak || 0) + 1;
+
+const now = new Date();
+const dateStr = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+
+const history = globalData.history || [];
+history.unshift({ date: dateStr, added: daily, type: 'approval' });
+
+db.ref('data').update({
+currentAmount: newAmount,
+streak: newStreak,
+history: history,
+targetAmount: globalData.targetAmount || 10000,
+dailyValue: daily
+}).then(() => alert(`אישרת יום לימודים! נוספו ${daily} ₪ 🎉`));
+}
+
+function cancelLastDay() {
+const history = globalData.history || [];
+if (history.length === 0) return alert("אין פעולות לביטול.");
+
+if (!confirm("האם אתה בטוח שברצונך לבטל את האישור האחרון?")) return;
+
+const lastAction = history.shift();
+const newAmount = Math.max(0, (globalData.currentAmount || 0) - lastAction.added);
+const newStreak = Math.max(0, (globalData.streak || 0) - 1);
+
+db.ref('data').update({
+currentAmount: newAmount,
+streak: newStreak,
+history: history
+});
+}
+
+function renderHistory(history) {
+const container = document.getElementById('history-list');
+container.innerHTML = '';
+history.forEach(item => {
+const div = document.createElement('div');
+div.className = 'history-item';
+div.innerHTML = `<span>${item.date}</span><strong style="color:green;">+${item.added} ₪</strong>`;
+container.appendChild(div);
+});
+}
+</script>
+</body>
+</html>
