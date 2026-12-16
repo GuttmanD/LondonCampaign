@@ -1,202 +1,291 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>הדרך ללונדון ✈️</title>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
-<style>
-* { box-sizing: border-box; font-family: 'Rubik', sans-serif; }
-body {
-background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
-color: #fff;
-margin: 0;
-padding: 20px;
-min-height: 100vh;
-display: flex;
-justify-content: center;
-align-items: center;
-}
-.container {
-background: rgba(255, 255, 255, 0.08);
-backdrop-filter: blur(12px);
-border-radius: 24px;
-padding: 30px;
-max-width: 620px;
-width: 100%;
-box-shadow: 0 15px 35px rgba(0,0,0,0.4);
-border: 1px solid rgba(255,255,255,0.15);
-}
-h1 { text-align: center; font-size: 2.1rem; margin: 0 0 8px 0; }
-.subtitle { text-align: center; color: #a8dadc; margin-bottom: 25px; font-size: 1rem; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>המשימה: ASUS ROG Xbox Ally 🎮</title>
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Rubik', sans-serif; }
+    body {
+      background: radial-gradient(circle at top right, #1b2838 0%, #0b0e14 60%, #07090d 100%);
+      color: #fff;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .container {
+      position: relative;
+      background: rgba(18, 22, 31, 0.92);
+      border-radius: 24px;
+      padding: 30px;
+      max-width: 630px;
+      width: 100%;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7), 0 0 25px rgba(16, 124, 16, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+    }
+    .container::before {
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, #ff0055, #7000ff, #00e5ff, #107c10);
+    }
 
-.login-box { max-width: 340px; margin: 40px auto; text-align: center; }
-.login-box input {
-width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 10px;
-border: none; font-size: 1rem;
-}
-.login-box button {
-width: 100%; padding: 12px; border-radius: 10px; border: none;
-background: #38ef7d; color: #0f2027; font-weight: 800; font-size: 1rem; cursor: pointer;
-}
+    .badge-header {
+      display: inline-block;
+      background: rgba(16, 124, 16, 0.2);
+      border: 1px solid #2ecc71;
+      color: #2ecc71;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
 
-.daily-banner {
-background: linear-gradient(90deg, #11998e, #38ef7d);
-color: #062c22;
-padding: 12px;
-border-radius: 12px;
-text-align: center;
-font-weight: 800;
-font-size: 1.1rem;
-margin-bottom: 20px;
-display: none;
-}
+    h1 {
+      text-align: center;
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 0 0 6px 0;
+      background: linear-gradient(90deg, #ffffff, #a8ff78);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle {
+      text-align: center;
+      color: #9aa5b1;
+      margin-bottom: 22px;
+      font-size: 0.98rem;
+    }
 
-.flight-track {
-position: relative;
-background: rgba(255,255,255,0.15);
-height: 64px;
-border-radius: 32px;
-margin: 30px 0;
-display: flex;
-align-items: center;
-padding: 0 22px;
-}
-.flag { font-size: 2rem; z-index: 2; }
-.track-line {
-position: absolute;
-left: 55px;
-right: 55px;
-border-top: 3px dashed rgba(255,255,255,0.4);
-}
-.plane {
-position: absolute;
-font-size: 2.2rem;
-transition: right 1.2s cubic-bezier(0.22, 1, 0.36, 1);
-transform: translateY(-50%) scaleX(-1);
-top: 50%;
-z-index: 3;
-}
+    .login-box { max-width: 340px; margin: 35px auto; text-align: center; }
+    .login-box input {
+      width: 100%; padding: 13px; margin-bottom: 12px; border-radius: 10px;
+      border: 1px solid #2d3748; background: #1a202c; color: #fff; font-size: 1rem;
+    }
+    .login-box button {
+      width: 100%; padding: 13px; border-radius: 10px; border: none;
+      background: linear-gradient(90deg, #107c10, #2ecc71);
+      color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer;
+    }
 
-.stats-grid {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 14px;
-margin-bottom: 22px;
-}
-.stat-card {
-background: rgba(0, 0, 0, 0.25);
-padding: 15px;
-border-radius: 16px;
-text-align: center;
-}
-.stat-value { font-size: 1.45rem; font-weight: 800; color: #ffd700; margin-top: 5px; }
-.stat-label { font-size: 0.85rem; opacity: 0.85; }
+    .daily-banner {
+      background: linear-gradient(90deg, #107c10, #1db954);
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.05rem;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 15px rgba(29, 185, 84, 0.35);
+      display: none;
+    }
 
-.progress-container { margin: 20px 0; }
-.progress-bar-bg {
-background: rgba(0,0,0,0.35);
-height: 22px;
-border-radius: 11px;
-overflow: hidden;
-margin-top: 8px;
-}
-.progress-bar-fill {
-background: linear-gradient(90deg, #f7971e, #ffd200);
-height: 100%;
-width: 0%;
-transition: width 1s ease;
-}
+    .console-showcase {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: linear-gradient(135deg, rgba(255,0,85,0.12), rgba(16,124,16,0.15));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+    }
+    .console-svg {
+      width: 96px;
+      height: 46px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(0, 229, 255, 0.45));
+    }
+    .console-info-title { font-weight: 800; font-size: 1.05rem; color: #fff; }
+    .console-info-sub { font-size: 0.82rem; color: #cbd5e1; margin-top: 2px; }
 
-.milestones { margin-top: 25px; }
-.milestone-item {
-display: flex;
-align-items: center;
-background: rgba(255,255,255,0.05);
-margin-bottom: 10px;
-padding: 12px 16px;
-border-radius: 12px;
-}
-.milestone-item.reached {
-background: rgba(56, 239, 125, 0.18);
-border: 1px solid rgba(56, 239, 125, 0.5);
-}
-.milestone-icon { font-size: 1.4rem; margin-left: 12px; }
-.milestone-text { flex-grow: 1; font-weight: 600; }
-.milestone-amount { font-weight: 800; color: #ffd700; }
+    .flight-track {
+      position: relative;
+      background: #161b26;
+      border: 1px solid #2a3245;
+      height: 68px;
+      border-radius: 34px;
+      margin: 26px 0;
+      display: flex;
+      align-items: center;
+      padding: 0 22px;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
+    }
+    .flag { font-size: 1.9rem; z-index: 2; }
+    .track-line {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      height: 4px;
+      background: repeating-linear-gradient(90deg, #00e5ff 0, #00e5ff 8px, transparent 8px, transparent 16px);
+      opacity: 0.45;
+    }
+    .runner-icon {
+      position: absolute;
+      font-size: 2.1rem;
+      transition: right 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(-50%);
+      top: 50%;
+      z-index: 3;
+      filter: drop-shadow(0 0 10px rgba(46, 204, 113, 0.8));
+    }
 
-.celebration {
-background: #ffd700;
-color: #000;
-padding: 14px;
-border-radius: 12px;
-text-align: center;
-font-weight: 800;
-margin-bottom: 18px;
-display: none;
-}
-.hidden { display: none !important; }
-</style>
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .stat-card {
+      background: #161b26;
+      border: 1px solid rgba(255,255,255,0.06);
+      padding: 15px;
+      border-radius: 16px;
+      text-align: center;
+    }
+    .stat-value { font-size: 1.4rem; font-weight: 800; color: #38ef7d; margin-top: 5px; }
+    .stat-label { font-size: 0.84rem; color: #94a3b8; }
+
+    .progress-container { margin: 20px 0; }
+    .progress-bar-bg {
+      background: #161b26;
+      border: 1px solid #2a3245;
+      height: 22px;
+      border-radius: 11px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, #ff0055, #7000ff, #00e5ff, #2ecc71);
+      height: 100%;
+      width: 0%;
+      transition: width 1s ease;
+    }
+
+    .milestones { margin-top: 15px; }
+    .milestone-item {
+      display: flex;
+      align-items: center;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 10px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      transition: 0.3s;
+    }
+    .milestone-item.reached {
+      background: rgba(16, 124, 16, 0.22);
+      border: 1px solid #2ecc71;
+      box-shadow: 0 0 12px rgba(46, 204, 113, 0.15);
+    }
+    .milestone-icon { font-size: 1.4rem; margin-left: 12px; }
+    .milestone-text { flex-grow: 1; font-weight: 600; font-size: 0.95rem; }
+    .milestone-amount { font-weight: 800; color: #00e5ff; }
+
+    .celebration {
+      background: linear-gradient(90deg, #107c10, #2ecc71);
+      color: #fff;
+      padding: 14px;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 800;
+      margin-bottom: 18px;
+      border: 1px solid #a8ff78;
+      display: none;
+    }
+    .hidden { display: none !important; }
+  </style>
 </head>
 <body>
 
 <div class="container">
-<!-- מסך כניסה פרטי -->
-<div id="login-view" class="login-box">
-<h1>הדרך ללונדון ✈️</h1>
-<p>התחבר כדי לצפות בהתקדמות הטיסה</p>
-<input type="email" id="kid-email" placeholder="אימייל">
-<input type="password" id="kid-pass" placeholder="סיסמה">
-<button onclick="kidLogin()">כניסה למסלול</button>
-</div>
+  <div id="login-view" class="login-box">
+    <div class="badge-header">PLAYER 1 LOGIN</div>
+    <h1>ASUS ROG Xbox Ally 🎮</h1>
+    <p style="color:#94a3b8;">התחבר כדי לבדוק כמה טענת בדרך לקונסולה</p>
+    <input type="email" id="kid-email" placeholder="אימייל">
+    <input type="password" id="kid-pass" placeholder="סיסמה">
+    <button onclick="kidLogin()">START MISSION ⚡</button>
+  </div>
 
-<!-- מסך ראשי -->
-<div id="app-view" class="hidden">
-<h1>הדרך ללונדון ✈️</h1>
-<div class="subtitle" id="custom-note">כל יום לימודים מקרב אותנו להמראה!</div>
+  <div id="app-view" class="hidden">
+    <div style="text-align:center;">
+      <span class="badge-header">REPUBLIC OF GAMERS × XBOX</span>
+    </div>
+    <h1>הדרך ל-ROG Xbox Ally 🎮</h1>
+    <div class="subtitle" id="custom-note">כל יום לימודים טוען עוד כוח בדרך לקונסולה!</div>
 
-<div id="daily-earned-banner" class="daily-banner"></div>
-<div id="celebration-box" class="celebration"></div>
+    <div id="daily-earned-banner" class="daily-banner"></div>
+    <div id="celebration-box" class="celebration"></div>
 
-<div class="flight-track">
-<span class="flag">🇮🇱</span>
-<div class="track-line"></div>
-<div id="plane" class="plane" style="right: 10%;">✈️</div>
-<span class="flag" style="margin-right: auto;">🇬🇧</span>
-</div>
+    <div class="console-showcase">
+      <svg class="console-svg" viewBox="0 0 220 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="8" y="10" width="204" height="80" rx="28" fill="#1e2430" stroke="#00e5ff" stroke-width="3"/>
+        <rect x="52" y="18" width="116" height="64" rx="8" fill="#0b0f17" stroke="#2ecc71" stroke-width="2"/>
+        <path d="M100 38L120 62M120 38L100 62" stroke="#2ecc71" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="30" cy="38" r="9" fill="#111620" stroke="#ff0055" stroke-width="2.5"/>
+        <path d="M30 58V72M23 65H37" stroke="#94a3b8" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="190" cy="33" r="3.5" fill="#ffd700"/>
+        <circle cx="198" cy="41" r="3.5" fill="#ff0055"/>
+        <circle cx="182" cy="41" r="3.5" fill="#00e5ff"/>
+        <circle cx="190" cy="49" r="3.5" fill="#2ecc71"/>
+        <circle cx="190" cy="67" r="9" fill="#111620" stroke="#00e5ff" stroke-width="2.5"/>
+      </svg>
+      <div>
+        <div class="console-info-title">יעד נבחר: ASUS ROG Xbox Ally</div>
+        <div class="console-info-sub">מסך גיימינג נייד • ביצועי על • שליטה מלאה</div>
+      </div>
+    </div>
 
-<div class="stats-grid">
-<div class="stat-card">
-<div class="stat-label">קרן הטיול</div>
-<div class="stat-value" id="current-amount">0 ₪</div>
-</div>
-<div class="stat-card">
-<div class="stat-label">רצף לימודים 🔥</div>
-<div class="stat-value" id="streak">0 ימים</div>
-</div>
-<div class="stat-card">
-<div class="stat-label">לאבן הדרך הבאה</div>
-<div class="stat-value" id="next-milestone-diff">0 ₪</div>
-</div>
-<div class="stat-card">
-<div class="stat-label">בקצב הנוכחי נטוס בעוד</div>
-<div class="stat-value" id="eta-text">--</div>
-</div>
-</div>
+    <div class="flight-track">
+      <span class="flag">🚀</span>
+      <div class="track-line"></div>
+      <div id="plane" class="runner-icon" style="right: 10%;">🎮</div>
+      <span class="flag" style="margin-right: auto;">🏆</span>
+    </div>
 
-<div class="progress-container">
-<div style="display: flex; justify-content: space-between; font-weight: 600;">
-<span>התקדמות ליעד</span>
-<span id="progress-percent">0%</span>
-</div>
-<div class="progress-bar-bg">
-<div id="progress-fill" class="progress-bar-fill"></div>
-</div>
-</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">קרן הקונסולה</div>
+        <div class="stat-value" id="current-amount">0 ₪</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">רצף ימי לימוד 🔥</div>
+        <div class="stat-value" id="streak">0 ימים</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">ל-Achievement הבא</div>
+        <div class="stat-value" id="next-milestone-diff">0 ₪</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">זמן משוער לפתיחת קופסה</div>
+        <div class="stat-value" id="eta-text">--</div>
+      </div>
+    </div>
 
-<h3>🎯 אבני דרך בדרך ללונדון</h3>
-<div class="milestones" id="milestones-list"></div>
-</div>
+    <div class="progress-container">
+      <div style="display: flex; justify-content: space-between; font-weight: 700;">
+        <span>טעינת היעד</span>
+        <span id="progress-percent" style="color:#00e5ff;">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div id="progress-fill" class="progress-bar-fill"></div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom:10px;">🏅 Achievements בדרך ל-ROG Ally</h3>
+    <div class="milestones" id="milestones-list"></div>
+  </div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -204,120 +293,116 @@ display: none;
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
 <script>
-const firebaseConfig = {
-  apiKey: "AIzaSyASnsmjmup-z0fSugC32wzMkWQsf_zCv74",
-  authDomain: "london-trip-3862a.firebaseapp.com",
-  databaseURL: "https://london-trip-3862a-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "london-trip-3862a",
-  storageBucket: "london-trip-3862a.firebasestorage.app",
-  messagingSenderId: "643301360857",
-  appId: "1:643301360857:web:bbebd8ff5122cf68c2aac8"
-};
-firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.database();
+  const firebaseConfig = {
+    apiKey: "AIzaSyASnsmjmup-z0fSugC32wzMkWQsf_zCv74",
+    authDomain: "london-trip-3862a.firebaseapp.com",
+    databaseURL: "https://london-trip-3862a-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "london-trip-3862a",
+    storageBucket: "london-trip-3862a.firebasestorage.app",
+    messagingSenderId: "643301360857",
+    appId: "1:643301360857:web:bbebd8ff5122cf68c2aac8"
+  };
+  firebase.initializeApp(firebaseConfig);
+  const auth = firebase.auth();
+  const db = firebase.database();
 
-auth.onAuthStateChanged(user => {
-if (user) {
-document.getElementById('login-view').classList.add('hidden');
-document.getElementById('app-view').classList.remove('hidden');
-startListening();
-} else {
-document.getElementById('login-view').classList.remove('hidden');
-document.getElementById('app-view').classList.add('hidden');
-}
-});
+  auth.onAuthStateChanged(user => {
+    if (user) {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      startListening();
+    } else {
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('app-view').classList.add('hidden');
+    }
+  });
 
-function kidLogin() {
-const email = document.getElementById('kid-email').value;
-const pass = document.getElementById('kid-pass').value;
-auth.signInWithEmailAndPassword(email, pass).catch(e => alert("שגיאה בהתחברות: " + e.message));
-}
+  function kidLogin() {
+    const email = document.getElementById('kid-email').value;
+    const pass = document.getElementById('kid-pass').value;
+    auth.signInWithEmailAndPassword(email, pass).catch(e => alert("שגיאה בהתחברות: " + e.message));
+  }
 
-function startListening() {
-db.ref('data').on('value', (snapshot) => {
-const data = snapshot.val() || {};
-const target = data.targetAmount || 10000;
-const current = data.currentAmount || 0;
-const streak = data.streak || 0;
-const dailyValue = data.dailyValue || 30;
-const history = data.history || [];
-const note = data.customNote || "כל יום לימודים מקרב אותנו להמראה!";
+  function startListening() {
+    db.ref('data').on('value', (snapshot) => {
+      const data = snapshot.val() || {};
+      const target = data.targetAmount || 3500;
+      const current = data.currentAmount || 0;
+      const streak = data.streak || 0;
+      const dailyValue = data.dailyValue || 30;
+      const history = data.history || [];
+      const note = data.customNote || "כל יום לימודים טוען עוד כוח בדרך לקונסולה!";
 
-document.getElementById('custom-note').innerText = note;
-document.getElementById('current-amount').innerText = `${current.toLocaleString()} / ${target.toLocaleString()} ₪`;
-document.getElementById('streak').innerText = `${streak} ימים`;
+      document.getElementById('custom-note').innerText = note;
+      document.getElementById('current-amount').innerText = `${current.toLocaleString()} / ${target.toLocaleString()} ₪`;
+      document.getElementById('streak').innerText = `${streak} ימים`;
 
-// בדיקה אם אושר יום היום להצגת באנר "היום הרווחת X ₪"
-const todayStr = new Date().toLocaleDateString('he-IL');
-const earnedToday = history
-.filter(h => h.isoDate === todayStr)
-.reduce((sum, h) => sum + (h.added || 0), 0);
+      const todayStr = new Date().toLocaleDateString('he-IL');
+      const earnedToday = history
+        .filter(h => h.isoDate === todayStr)
+        .reduce((sum, h) => sum + (h.added || 0), 0);
 
-const dailyBanner = document.getElementById('daily-earned-banner');
-if (earnedToday > 0) {
-dailyBanner.style.display = 'block';
-dailyBanner.innerText = `🎉 אלוף! היום הרווחת ${earnedToday} ₪ לטיול!`;
-} else {
-dailyBanner.style.display = 'none';
-}
+      const dailyBanner = document.getElementById('daily-earned-banner');
+      if (earnedToday > 0) {
+        dailyBanner.style.display = 'block';
+        dailyBanner.innerText = `⚡ GG! היום הרווחת +${earnedToday} ₪ לקונסולה!`;
+      } else {
+        dailyBanner.style.display = 'none';
+      }
 
-// אחוזים ומיקום מטוס
-const percent = Math.min(Math.round((current / target) * 100), 100);
-document.getElementById('progress-percent').innerText = `${percent}%`;
-document.getElementById('progress-fill').style.width = `${percent}%`;
-document.getElementById('plane').style.right = `${10 + (percent * 0.75)}%`;
+      const percent = Math.min(Math.round((current / target) * 100), 100);
+      document.getElementById('progress-percent').innerText = `${percent}%`;
+      document.getElementById('progress-fill').style.width = `${percent}%`;
+      document.getElementById('plane').style.right = `${10 + (percent * 0.75)}%`;
 
-// אבני דרך דינמיות לפי אחוזים מהיעד
-const milestones = [
-{ amount: Math.round(target * 0.10), text: "הדרכון הראשון בדרך 🛂" },
-{ amount: Math.round(target * 0.25), text: "כבר ממש מרגישים את לונדון 🎡" },
-{ amount: Math.round(target * 0.50), text: "חצי הדרך! 🇬🇧" },
-{ amount: Math.round(target * 0.75), text: "לונדון כבר באופק! ✈️" },
-{ amount: target, text: "לונדון, אנחנו מגיעים! 🎉" }
-];
+      const milestones = [
+        { amount: Math.round(target * 0.10), text: "חימום מנועים — השלטים נדלקים 🕹️" },
+        { amount: Math.round(target * 0.25), text: "רבע דרך — סוללת הטורבו נטענת 🔋" },
+        { amount: Math.round(target * 0.50), text: "חצי הדרך! מסך ה-120Hz כבר באופק ⚡" },
+        { amount: Math.round(target * 0.75), text: "שלב הבוס האחרון — כמעט שם! 🔥" },
+        { amount: target, text: "UNBOXING TIME! ה-ROG Xbox Ally שלך! 🏆" }
+      ];
 
-const nextMilestone = milestones.find(m => current < m.amount);
-document.getElementById('next-milestone-diff').innerText = nextMilestone
-? `${(nextMilestone.amount - current).toLocaleString()} ₪`
-: "הגעת ליעד! 🎉";
+      const nextMilestone = milestones.find(m => current < m.amount);
+      document.getElementById('next-milestone-diff').innerText = nextMilestone
+        ? `${(nextMilestone.amount - current).toLocaleString()} ₪`
+        : "היעד הושלם! 🏆";
 
-// חישוב זמן משוער מבוסס על קצב הימים שאושרו ב-30 הימים האחרונים (או ברירת מחדל 20 בחודש)
-const remaining = Math.max(0, target - current);
-if (remaining === 0) {
-document.getElementById('eta-text').innerText = "אורזים מזוודות! 🧳";
-} else {
-const recentCount = Math.max(history.slice(0, 30).length, 15);
-const monthlyPace = recentCount * dailyValue;
-const months = (remaining / monthlyPace).toFixed(1);
-document.getElementById('eta-text').innerText = `${months} חודשים`;
-}
+      const remaining = Math.max(0, target - current);
+      if (remaining === 0) {
+        document.getElementById('eta-text').innerText = "מוכן להזמנה! 📦";
+      } else {
+        const recentCount = Math.max(history.slice(0, 30).length, 15);
+        const monthlyPace = recentCount * dailyValue;
+        const months = (remaining / monthlyPace).toFixed(1);
+        document.getElementById('eta-text').innerText = `כ-${months} חודשים`;
+      }
 
-const listEl = document.getElementById('milestones-list');
-listEl.innerHTML = '';
-let latestReached = '';
-milestones.forEach(m => {
-const reached = current >= m.amount;
-if (reached) latestReached = m.text;
-const div = document.createElement('div');
-div.className = `milestone-item ${reached ? 'reached' : ''}`;
-div.innerHTML = `
-<div class="milestone-icon">${reached ? '✅' : '🏁'}</div>
-<div class="milestone-text">${m.text}</div>
-<div class="milestone-amount">${m.amount.toLocaleString()} ₪</div>
-`;
-listEl.appendChild(div);
-});
+      const listEl = document.getElementById('milestones-list');
+      listEl.innerHTML = '';
+      let latestReached = '';
+      milestones.forEach(m => {
+        const reached = current >= m.amount;
+        if (reached) latestReached = m.text;
+        const div = document.createElement('div');
+        div.className = `milestone-item ${reached ? 'reached' : ''}`;
+        div.innerHTML = `
+          <div class="milestone-icon">${reached ? '✅' : '🔒'}</div>
+          <div class="milestone-text">${m.text}</div>
+          <div class="milestone-amount">${m.amount.toLocaleString()} ₪</div>
+        `;
+        listEl.appendChild(div);
+      });
 
-const celBox = document.getElementById('celebration-box');
-if (latestReached && current > 0) {
-celBox.style.display = 'block';
-celBox.innerText = `🏆 הושגה אבן דרך: ${latestReached}`;
-} else {
-celBox.style.display = 'none';
-}
-});
-}
+      const celBox = document.getElementById('celebration-box');
+      if (latestReached && current > 0) {
+        celBox.style.display = 'block';
+        celBox.innerText = `🏆 ACHIEVEMENT UNLOCKED: ${latestReached}`;
+      } else {
+        celBox.style.display = 'none';
+      }
+    });
+  }
 </script>
 </body>
 </html>
