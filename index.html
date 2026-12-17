@@ -84,8 +84,21 @@
       text-align: center;
       font-weight: 800;
       font-size: 1.05rem;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
       box-shadow: 0 4px 15px rgba(29, 185, 84, 0.35);
+      display: none;
+    }
+
+    .bonus-banner {
+      background: linear-gradient(90deg, #7000ff, #ff0055);
+      color: #fff;
+      padding: 12px;
+      border-radius: 12px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 15px rgba(112, 0, 255, 0.35);
       display: none;
     }
 
@@ -226,6 +239,7 @@
     <div class="subtitle" id="custom-note">כל יום לימודים טוען עוד כוח בדרך לקונסולה!</div>
 
     <div id="daily-earned-banner" class="daily-banner"></div>
+    <div id="bonus-banner" class="bonus-banner"></div>
     <div id="celebration-box" class="celebration"></div>
 
     <div class="console-showcase">
@@ -350,6 +364,16 @@
         dailyBanner.style.display = 'none';
       }
 
+      // הצגת הבונוס האחרון שניתן (Side Quest / התמדה)
+      const latestBonus = history.find(h => h.type === 'bonus');
+      const bonusBanner = document.getElementById('bonus-banner');
+      if (latestBonus) {
+        bonusBanner.style.display = 'block';
+        bonusBanner.innerText = `🎁 בונוס אחרון (+${latestBonus.added} ₪): ${latestBonus.reason || 'משימת צד!'}`;
+      } else {
+        bonusBanner.style.display = 'none';
+      }
+
       const percent = Math.min(Math.round((current / target) * 100), 100);
       document.getElementById('progress-percent').innerText = `${percent}%`;
       document.getElementById('progress-fill').style.width = `${percent}%`;
@@ -372,7 +396,7 @@
       if (remaining === 0) {
         document.getElementById('eta-text').innerText = "מוכן להזמנה! 📦";
       } else {
-        const recentCount = Math.max(history.slice(0, 30).length, 15);
+        const recentCount = Math.max(history.filter(h => h.type !== 'bonus').slice(0, 30).length, 15);
         const monthlyPace = recentCount * dailyValue;
         const months = (remaining / monthlyPace).toFixed(1);
         document.getElementById('eta-text').innerText = `כ-${months} חודשים`;

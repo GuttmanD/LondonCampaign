@@ -27,15 +27,17 @@
     h2, h3 { color: #38ef7d; margin-top: 0; text-align: center; }
     .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 12px;
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       margin-bottom: 10px;
     }
     .btn-approve { background: linear-gradient(90deg, #107c10, #2ecc71); color: white; }
+    .btn-half { background: linear-gradient(90deg, #d97706, #f59e0b); color: white; }
+    .btn-bonus { background: linear-gradient(90deg, #7000ff, #ff0055); color: white; }
     .btn-cancel { background: #e11d48; color: white; }
     .btn-save { background: #0284c7; color: white; margin-top: 8px; }
     .info-box {
@@ -54,23 +56,23 @@
     input {
       width: 100%;
       padding: 11px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border: 1px solid #334155;
       background: #0f172a;
       color: #fff;
       border-radius: 8px;
       font-size: 1rem;
     }
-    .settings-box {
+    .section-box {
       background: #12161f;
       padding: 15px;
       border-radius: 12px;
-      margin-top: 20px;
+      margin-top: 16px;
       border: 1px solid #2d3748;
     }
     .hidden { display: none; }
-    .history-list { max-height: 180px; overflow-y: auto; border-top: 1px solid #2d3748; padding-top: 8px; }
-    .history-item { display: flex; justify-content: space-between; padding: 7px 0; font-size: 0.9rem; border-bottom: 1px solid #1e293b; }
+    .history-list { max-height: 200px; overflow-y: auto; border-top: 1px solid #2d3748; padding-top: 8px; }
+    .history-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 0.88rem; border-bottom: 1px solid #1e293b; }
   </style>
 </head>
 <body>
@@ -92,11 +94,23 @@
       <div>ערך יום: <strong id="admin-daily">30 ₪</strong></div>
     </div>
 
-    <button class="btn btn-approve" id="approve-btn" onclick="approveDay()">✅ אשר יום לימודים (+30 ₪)</button>
-    <button class="btn btn-cancel" onclick="cancelLastDay()">↩️ בטל אישור אחרון</button>
+    <button class="btn btn-approve" id="approve-btn" onclick="approveDay()">✅ אשר יום מלא (+30 ₪)</button>
+    <button class="btn btn-half" id="half-btn" onclick="approveHalfDay()">🌗 חצי יום (+15 ₪ — שומר על רצף)</button>
+    <button class="btn btn-cancel" onclick="cancelLastAction()">↩️ בטל פעולה אחרונה</button>
 
-    <div class="settings-box">
-      <h3 style="font-size:1.05rem; margin-bottom:12px;">⚙️ הגדרות יעד והדרכה</h3>
+    <!-- בונוס חד-פעמי / Side Quest -->
+    <div class="section-box">
+      <h3 style="font-size:1.02rem; margin-bottom:10px; color:#e879f9;">🎁 הענקת בונוס חד-פעמי (Side Quest)</h3>
+      <label>סכום הבונוס (₪):</label>
+      <input type="number" id="bonus-amount" placeholder="למשל: 50">
+      <label>סיבה (יוצג אצל הילד):</label>
+      <input type="text" id="bonus-reason" placeholder="למשל: ציון מעולה במבחן / עזרה בבית">
+      <button class="btn btn-bonus" onclick="addBonus()">🏆 שלח בונוס לקרן</button>
+    </div>
+
+    <!-- הגדרות יעד והדרכה -->
+    <div class="section-box">
+      <h3 style="font-size:1.02rem; margin-bottom:10px;">⚙️ הגדרות יעד והדרכה</h3>
       <label>מחיר יעד הקונסולה (₪):</label>
       <input type="number" id="input-target">
 
@@ -109,7 +123,7 @@
       <button class="btn btn-save" onclick="saveSettings()">💾 שמור הגדרות</button>
     </div>
 
-    <h3 style="font-size:1.05rem; margin-top:20px;">📅 היסטוריית אישורים</h3>
+    <h3 style="font-size:1.02rem; margin-top:18px;">📅 היסטוריית פעולות</h3>
     <div class="history-list" id="history-list"></div>
 
     <button style="background:none; border:none; color:#64748b; width:100%; margin-top:16px; cursor:pointer;" onclick="logout()">התנתק</button>
@@ -167,14 +181,16 @@
         history: []
       };
 
-      const daily = globalData.dailyValue || 30;
-      const target = globalData.targetAmount || 3500;
+      const daily = Number(globalData.dailyValue) || 30;
+      const half = Math.round(daily / 2);
+      const target = Number(globalData.targetAmount) || 3500;
 
       document.getElementById('admin-amount').innerText = `${(globalData.currentAmount || 0).toLocaleString()} ₪`;
       document.getElementById('admin-target').innerText = `${target.toLocaleString()} ₪`;
       document.getElementById('admin-streak').innerText = `${globalData.streak || 0} ימים`;
       document.getElementById('admin-daily').innerText = `${daily} ₪`;
-      document.getElementById('approve-btn').innerText = `✅ אשר יום לימודים (+${daily} ₪)`;
+      document.getElementById('approve-btn').innerText = `✅ אשר יום מלא (+${daily} ₪)`;
+      document.getElementById('half-btn').innerText = `🌗 חצי יום (+${half} ₪ — שומר על רצף)`;
 
       document.getElementById('input-target').value = target;
       document.getElementById('input-daily').value = daily;
@@ -184,35 +200,80 @@
     });
   }
 
+  function getNowInfo() {
+    const now = new Date();
+    const dateStr = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const isoDate = now.toLocaleDateString('he-IL');
+    return { dateStr, isoDate };
+  }
+
   function approveDay() {
     const daily = Number(globalData.dailyValue) || 30;
     const newAmount = (globalData.currentAmount || 0) + daily;
     const newStreak = (globalData.streak || 0) + 1;
-    
-    const now = new Date();
-    const dateStr = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
-    const isoDate = now.toLocaleDateString('he-IL');
+    const { dateStr, isoDate } = getNowInfo();
 
     const history = globalData.history || [];
-    history.unshift({ date: dateStr, isoDate: isoDate, added: daily, type: 'approval' });
+    history.unshift({ date: dateStr, isoDate, added: daily, type: 'approval', reason: 'יום מלא' });
 
     db.ref('data').update({
       currentAmount: newAmount,
       streak: newStreak,
-      history: history
+      history
     }).then(() => alert(`אושר! נוספו +${daily} ₪ בדרך ל-ROG Ally 🎮`));
   }
 
-  function cancelLastDay() {
+  function approveHalfDay() {
+    const daily = Number(globalData.dailyValue) || 30;
+    const half = Math.round(daily / 2);
+    const newAmount = (globalData.currentAmount || 0) + half;
+    const { dateStr, isoDate } = getNowInfo();
+
+    const history = globalData.history || [];
+    history.unshift({ date: dateStr, isoDate, added: half, type: 'half', reason: 'חצי יום' });
+
+    db.ref('data').update({
+      currentAmount: newAmount,
+      history
+    }).then(() => alert(`אושר חצי יום! נוספו +${half} ₪ (הרצף נשמר) 🌗`));
+  }
+
+  function addBonus() {
+    const amount = Number(document.getElementById('bonus-amount').value);
+    const reason = document.getElementById('bonus-reason').value.trim() || 'בונוס התמדה מיוחד!';
+    if (!amount || amount <= 0) return alert("נא להזין סכום בונוס גדול מ-0.");
+
+    const newAmount = (globalData.currentAmount || 0) + amount;
+    const { dateStr, isoDate } = getNowInfo();
+
+    const history = globalData.history || [];
+    history.unshift({ date: dateStr, isoDate, added: amount, type: 'bonus', reason });
+
+    db.ref('data').update({
+      currentAmount: newAmount,
+      history
+    }).then(() => {
+      document.getElementById('bonus-amount').value = '';
+      document.getElementById('bonus-reason').value = '';
+      alert(`בונוס של +${amount} ₪ נשלח לקרן! 🎁`);
+    });
+  }
+
+  function cancelLastAction() {
     const history = globalData.history || [];
     if (history.length === 0) return alert("אין פעולות לביטול.");
-    if (!confirm("לבטל את האישור האחרון?")) return;
+    const last = history[0];
+    if (!confirm(`לבטל את הפעולה האחרונה (+${last.added} ₪ - ${last.reason || last.type})?`)) return;
 
-    const lastAction = history.shift();
+    history.shift();
+    const newStreak = last.type === 'approval'
+      ? Math.max(0, (globalData.streak || 0) - 1)
+      : (globalData.streak || 0);
+
     db.ref('data').update({
-      currentAmount: Math.max(0, (globalData.currentAmount || 0) - lastAction.added),
-      streak: Math.max(0, (globalData.streak || 0) - 1),
-      history: history
+      currentAmount: Math.max(0, (globalData.currentAmount || 0) - last.added),
+      streak: newStreak,
+      history
     });
   }
 
@@ -234,9 +295,11 @@
     const container = document.getElementById('history-list');
     container.innerHTML = '';
     history.forEach(item => {
+      const icon = item.type === 'bonus' ? '🎁' : (item.type === 'half' ? '🌗' : '✅');
+      const color = item.type === 'bonus' ? '#e879f9' : (item.type === 'half' ? '#fbbf24' : '#38ef7d');
       const div = document.createElement('div');
       div.className = 'history-item';
-      div.innerHTML = `<span>${item.date}</span><strong style="color:#38ef7d;">+${item.added} ₪</strong>`;
+      div.innerHTML = `<span>${icon} ${item.date} — ${item.reason || ''}</span><strong style="color:${color};">+${item.added} ₪</strong>`;
       container.appendChild(div);
     });
   }
