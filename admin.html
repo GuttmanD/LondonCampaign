@@ -95,10 +95,9 @@
     </div>
 
     <button class="btn btn-approve" id="approve-btn" onclick="approveDay()">✅ אשר יום מלא (+30 ₪)</button>
-    <button class="btn btn-half" id="half-btn" onclick="approveHalfDay()">🌗 חצי יום (+15 ₪ — שומר על רצף)</button>
+    <button class="btn btn-half" id="half-btn" onclick="approveHalfDay()">🌗 חצי יום (+15 ₪, +0.5 לרצף)</button>
     <button class="btn btn-cancel" onclick="cancelLastAction()">↩️ בטל פעולה אחרונה</button>
 
-    <!-- בונוס חד-פעמי / Side Quest -->
     <div class="section-box">
       <h3 style="font-size:1.02rem; margin-bottom:10px; color:#e879f9;">🎁 הענקת בונוס חד-פעמי (Side Quest)</h3>
       <label>סכום הבונוס (₪):</label>
@@ -108,7 +107,6 @@
       <button class="btn btn-bonus" onclick="addBonus()">🏆 שלח בונוס לקרן</button>
     </div>
 
-    <!-- הגדרות יעד והדרכה -->
     <div class="section-box">
       <h3 style="font-size:1.02rem; margin-bottom:10px;">⚙️ הגדרות יעד והדרכה</h3>
       <label>מחיר יעד הקונסולה (₪):</label>
@@ -170,6 +168,20 @@
 
   function logout() { auth.signOut(); }
 
+  // חישוב הרצף מחדש מתוך ההיסטוריה: יום מלא = +1, חצי יום = +0.5, שבת לא קוטעת רצף ולא מוסיפה יום
+  function calculateStreak(history) {
+    let streak = 0;
+    const seenDates = new Set();
+    for (const item of history) {
+      if (item.type === 'approval') {
+        streak += 1;
+      } else if (item.type === 'half') {
+        streak += 0.5;
+      }
+    }
+    return Number(streak.toFixed(1));
+  }
+
   function loadData() {
     db.ref('data').on('value', snapshot => {
       globalData = snapshot.val() || {
@@ -184,13 +196,14 @@
       const daily = Number(globalData.dailyValue) || 30;
       const half = Math.round(daily / 2);
       const target = Number(globalData.targetAmount) || 3500;
+      const currentStreak = Number(globalData.streak) || 0;
 
       document.getElementById('admin-amount').innerText = `${(globalData.currentAmount || 0).toLocaleString()} ₪`;
       document.getElementById('admin-target').innerText = `${target.toLocaleString()} ₪`;
-      document.getElementById('admin-streak').innerText = `${globalData.streak || 0} ימים`;
+      document.getElementById('admin-streak').innerText = `${currentStreak} ימים`;
       document.getElementById('admin-daily').innerText = `${daily} ₪`;
       document.getElementById('approve-btn').innerText = `✅ אשר יום מלא (+${daily} ₪)`;
-      document.getElementById('half-btn').innerText = `🌗 חצי יום (+${half} ₪ — שומר על רצף)`;
+      document.getElementById('half-btn').innerText = `🌗 חצי יום (+${half} ₪, +0.5 לרצף)`;
 
       document.getElementById('input-target').value = target;
       document.getElementById('input-daily').value = daily;
@@ -204,17 +217,21 @@
     const now = new Date();
     const dateStr = `${now.getDate()}/${now.getMonth()+1}/${now.getFullYear()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
     const isoDate = now.toLocaleDateString('he-IL');
-    return { dateStr, isoDate };
+    const isShabbat = now.getDay() === 6; // שבת
+    return { dateStr, isoDate, isShabbat };
   }
 
   function approveDay() {
     const daily = Number(globalData.dailyValue) || 30;
     const newAmount = (globalData.currentAmount || 0) + daily;
-    const newStreak = (globalData.streak || 0) + 1;
-    const { dateStr, isoDate } = getNowInfo();
+    const { dateStr, isoDate, isShabbat } = getNowInfo();
+
+    // בשבת לא מוסיפים יום לרצף (אבל גם לא קוטעים אותו)
+    const streakDelta = isShabbat ? 0 : 1;
+    const newStreak = Number(((Number(globalData.streak) || 0) + streakDelta).toFixed(1));
 
     const history = globalData.history || [];
-    history.unshift({ date: dateStr, isoDate, added: daily, type: 'approval', reason: 'יום מלא' });
+    history.unshift({ date: dateStr, isoDate, added: daily, type: 'approval', reason: isShabbat ? 'יום מלא (שבת — ללא הוספת רצף)' : 'יום מלא', streakDelta });
 
     db.ref('data').update({
       currentAmount: newAmount,
@@ -227,15 +244,20 @@
     const daily = Number(globalData.dailyValue) || 30;
     const half = Math.round(daily / 2);
     const newAmount = (globalData.currentAmount || 0) + half;
-    const { dateStr, isoDate } = getNowInfo();
+    const { dateStr, isoDate, isShabbat } = getNowInfo();
+
+    // חצי יום מוסיף +0.5 לרצף (ובשבת 0)
+    const streakDelta = isShabbat ? 0 : 0.5;
+    const newStreak = Number(((Number(globalData.streak) || 0) + streakDelta).toFixed(1));
 
     const history = globalData.history || [];
-    history.unshift({ date: dateStr, isoDate, added: half, type: 'half', reason: 'חצי יום' });
+    history.unshift({ date: dateStr, isoDate, added: half, type: 'half', reason: isShabbat ? 'חצי יום (שבת — ללא הוספת רצף)' : 'חצי יום', streakDelta });
 
     db.ref('data').update({
       currentAmount: newAmount,
+      streak: newStreak,
       history
-    }).then(() => alert(`אושר חצי יום! נוספו +${half} ₪ (הרצף נשמר) 🌗`));
+    }).then(() => alert(isShabbat ? `אושר חצי יום בשבת! נוספו +${half} ₪ (שבת לא מוסיפה לרצף)` : `אושר חצי יום! נוספו +${half} ₪ ו-+0.5 לרצף 🌗`));
   }
 
   function addBonus() {
@@ -247,7 +269,7 @@
     const { dateStr, isoDate } = getNowInfo();
 
     const history = globalData.history || [];
-    history.unshift({ date: dateStr, isoDate, added: amount, type: 'bonus', reason });
+    history.unshift({ date: dateStr, isoDate, added: amount, type: 'bonus', reason, streakDelta: 0 });
 
     db.ref('data').update({
       currentAmount: newAmount,
@@ -266,9 +288,16 @@
     if (!confirm(`לבטל את הפעולה האחרונה (+${last.added} ₪ - ${last.reason || last.type})?`)) return;
 
     history.shift();
-    const newStreak = last.type === 'approval'
-      ? Math.max(0, (globalData.streak || 0) - 1)
-      : (globalData.streak || 0);
+    let streakToRemove = 0;
+    if (typeof last.streakDelta === 'number') {
+      streakToRemove = last.streakDelta;
+    } else if (last.type === 'approval') {
+      streakToRemove = 1;
+    } else if (last.type === 'half') {
+      streakToRemove = 0.5;
+    }
+
+    const newStreak = Math.max(0, Number(((Number(globalData.streak) || 0) - streakToRemove).toFixed(1)));
 
     db.ref('data').update({
       currentAmount: Math.max(0, (globalData.currentAmount || 0) - last.added),
