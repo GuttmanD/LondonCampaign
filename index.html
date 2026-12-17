@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>המשימה: ASUS ROG Xbox Ally 🎮</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
   <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800;900&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; font-family: 'Rubik', sans-serif; }
@@ -35,7 +37,15 @@
       height: 4px;
       background: linear-gradient(90deg, #ff0055, #7000ff, #00e5ff, #107c10);
     }
-
+    .version-tag {
+      position: absolute;
+      bottom: 8px;
+      left: 14px;
+      font-size: 0.65rem;
+      color: rgba(255, 255, 255, 0.28);
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
     .badge-header {
       display: inline-block;
       background: rgba(16, 124, 16, 0.2);
@@ -48,7 +58,6 @@
       letter-spacing: 0.5px;
       margin-bottom: 10px;
     }
-
     h1 {
       text-align: center;
       font-size: 2rem;
@@ -64,7 +73,6 @@
       margin-bottom: 22px;
       font-size: 0.98rem;
     }
-
     .login-box { max-width: 340px; margin: 35px auto; text-align: center; }
     .login-box input {
       width: 100%; padding: 13px; margin-bottom: 12px; border-radius: 10px;
@@ -75,7 +83,6 @@
       background: linear-gradient(90deg, #107c10, #2ecc71);
       color: #fff; font-weight: 800; font-size: 1.05rem; cursor: pointer;
     }
-
     .daily-banner {
       background: linear-gradient(90deg, #107c10, #1db954);
       color: #fff;
@@ -88,7 +95,6 @@
       box-shadow: 0 4px 15px rgba(29, 185, 84, 0.35);
       display: none;
     }
-
     .bonus-banner {
       background: linear-gradient(90deg, #7000ff, #ff0055);
       color: #fff;
@@ -101,7 +107,6 @@
       box-shadow: 0 4px 15px rgba(112, 0, 255, 0.35);
       display: none;
     }
-
     .console-showcase {
       display: flex;
       align-items: center;
@@ -121,7 +126,6 @@
     }
     .console-info-title { font-weight: 800; font-size: 1.05rem; color: #fff; }
     .console-info-sub { font-size: 0.82rem; color: #cbd5e1; margin-top: 2px; }
-
     .flight-track {
       position: relative;
       background: #161b26;
@@ -152,7 +156,6 @@
       z-index: 3;
       filter: drop-shadow(0 0 10px rgba(46, 204, 113, 0.8));
     }
-
     .stats-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -168,7 +171,6 @@
     }
     .stat-value { font-size: 1.4rem; font-weight: 800; color: #38ef7d; margin-top: 5px; }
     .stat-label { font-size: 0.84rem; color: #94a3b8; }
-
     .progress-container { margin: 20px 0; }
     .progress-bar-bg {
       background: #161b26;
@@ -184,7 +186,6 @@
       width: 0%;
       transition: width 1s ease;
     }
-
     .milestones { margin-top: 15px; }
     .milestone-item {
       display: flex;
@@ -204,7 +205,6 @@
     .milestone-icon { font-size: 1.4rem; margin-left: 12px; }
     .milestone-text { flex-grow: 1; font-weight: 600; font-size: 0.95rem; }
     .milestone-amount { font-weight: 800; color: #00e5ff; }
-
     .celebration {
       background: linear-gradient(90deg, #107c10, #2ecc71);
       color: #fff;
@@ -300,6 +300,7 @@
     <h3 style="margin-bottom:10px;">🏅 Achievements בדרך ל-ROG Ally</h3>
     <div class="milestones" id="milestones-list"></div>
   </div>
+  <div class="version-tag">v2.2</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -364,7 +365,6 @@
         dailyBanner.style.display = 'none';
       }
 
-      // הצגת הבונוס האחרון שניתן (Side Quest / התמדה)
       const latestBonus = history.find(h => h.type === 'bonus');
       const bonusBanner = document.getElementById('bonus-banner');
       if (latestBonus) {
