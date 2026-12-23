@@ -138,7 +138,7 @@
 
     <button style="background:none; border:none; color:#64748b; width:100%; margin-top:16px; cursor:pointer;" onclick="logout()">התנתק</button>
   </div>
-  <div class="version-tag">v2.2</div>
+  <div class="version-tag">v2.3</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -161,6 +161,7 @@
 
   let globalData = {};
   let lastSyncedStreak = null;
+  let dataLoaded = false;
 
   auth.onAuthStateChanged(user => {
     if (user) {
@@ -301,14 +302,15 @@
 
   function loadData() {
     db.ref('data').on('value', snapshot => {
-      globalData = snapshot.val() || {
-        targetAmount: 3500,
-        currentAmount: 0,
-        streak: 0,
-        dailyValue: 30,
-        customNote: "כל יום לימודים טוען עוד כוח בדרך לקונסולה!",
-        history: []
-      };
+      const val = snapshot.val();
+      if (!val) {
+        // Never write defaults over an empty read: a transient null
+        // (offline, permission hiccup) must not wipe real data.
+        dataLoaded = false;
+        return;
+      }
+      dataLoaded = true;
+      globalData = val;
 
       const daily = Number(globalData.dailyValue) || 30;
       const half = Math.round(daily / 2);
@@ -337,6 +339,7 @@
   }
 
   function approveDay() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const daily = Number(globalData.dailyValue) || 30;
     const newAmount = (globalData.currentAmount || 0) + daily;
     const { dayKey, dateStr, isoDate, isShabbat } = getIsraelDateInfo();
@@ -364,6 +367,7 @@
   }
 
   function approveHalfDay() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const daily = Number(globalData.dailyValue) || 30;
     const half = Math.round(daily / 2);
     const newAmount = (globalData.currentAmount || 0) + half;
@@ -392,6 +396,7 @@
   }
 
   function addBonus() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const amount = Number(document.getElementById('bonus-amount').value);
     const reason = document.getElementById('bonus-reason').value.trim() || 'בונוס התמדה מיוחד!';
     if (!amount || amount <= 0) return alert("נא להזין סכום בונוס גדול מ-0.");
@@ -413,6 +418,7 @@
   }
 
   function cancelLastAction() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const history = Array.isArray(globalData.history) ? [...globalData.history] : [];
     if (history.length === 0) return alert("אין פעולות לביטול.");
     const last = history[0];
@@ -430,6 +436,7 @@
   }
 
   function saveSettings() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const newTarget = Number(document.getElementById('input-target').value);
     const newDaily = Number(document.getElementById('input-daily').value);
     const newNote = document.getElementById('input-note').value.trim();
