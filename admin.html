@@ -96,6 +96,7 @@
     <input type="email" id="email" placeholder="אימייל אבא">
     <input type="password" id="password" placeholder="סיסמה">
     <button class="btn btn-approve" onclick="login()">התחבר</button>
+    <button class="btn" onclick="forgotPassword()" style="background:none;border:none;color:#8ab4f8;cursor:pointer;text-decoration:underline;">שכחתי סיסמה</button>
   </div>
 
   <div id="dashboard-section" class="hidden">
@@ -182,6 +183,14 @@
   }
 
   function logout() { auth.signOut(); }
+
+  function forgotPassword() {
+    const email = document.getElementById('email').value.trim();
+    if (!email) return alert("הזן קודם את האימייל בשדה למעלה, ואז לחץ שוב על שכחתי סיסמה.");
+    auth.sendPasswordResetEmail(email)
+      .then(() => alert("נשלח מייל לאיפוס סיסמה לכתובת " + email + ". בדוק את תיבת הדואר."))
+      .catch(err => alert("שגיאה בשליחת מייל האיפוס: " + err.message));
+  }
 
   function getIsraelDateInfo(dateObj = new Date()) {
     const parts = new Intl.DateTimeFormat('en-CA', {
