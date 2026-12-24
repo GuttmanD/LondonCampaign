@@ -21,7 +21,7 @@
       position: relative;
       background: #1b2230;
       border-radius: 20px;
-      padding: 24px 24px 30px;
+      padding: 24px 24px 34px;
       max-width: 460px;
       width: 100%;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5);
@@ -47,11 +47,13 @@
       cursor: pointer;
       margin-bottom: 10px;
     }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
     .btn-approve { background: linear-gradient(90deg, #107c10, #2ecc71); color: white; }
     .btn-half { background: linear-gradient(90deg, #d97706, #f59e0b); color: white; }
     .btn-bonus { background: linear-gradient(90deg, #7000ff, #ff0055); color: white; }
     .btn-cancel { background: #e11d48; color: white; }
     .btn-save { background: #0284c7; color: white; margin-top: 8px; }
+    .btn-secondary { background: #334155; color: #f8fafc; }
     .info-box {
       background: #12161f;
       border: 1px solid #2d3748;
@@ -64,6 +66,12 @@
       text-align: center;
     }
     .info-box strong { color: #00e5ff; }
+    .streak-hint {
+      grid-column: 1 / -1;
+      font-size: 0.78rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
     label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: #94a3b8; }
     input {
       width: 100%;
@@ -85,16 +93,18 @@
     .hidden { display: none; }
     .history-list { max-height: 200px; overflow-y: auto; border-top: 1px solid #2d3748; padding-top: 8px; }
     .history-item { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 0.88rem; border-bottom: 1px solid #1e293b; }
+    .status-bar { font-size: 0.8rem; color: #94a3b8; text-align: center; margin-bottom: 10px; }
   </style>
 </head>
 <body>
 
 <div class="admin-card">
   <h2>🎮 ניהול אבא — ROG Xbox Ally</h2>
+  <div id="status-bar" class="status-bar">ממתין להתחברות...</div>
 
   <div id="auth-section">
-    <input type="email" id="email" placeholder="אימייל אבא">
-    <input type="password" id="password" placeholder="סיסמה">
+    <input type="email" id="email" placeholder="אימייל אבא" autocomplete="email">
+    <input type="password" id="password" placeholder="סיסמה" autocomplete="current-password">
     <button class="btn btn-approve" onclick="login()">התחבר</button>
     <button class="btn" onclick="forgotPassword()" style="background:none;border:none;color:#8ab4f8;cursor:pointer;text-decoration:underline;">שכחתי סיסמה</button>
   </div>
@@ -103,13 +113,14 @@
     <div class="info-box">
       <div>נצבר: <strong id="admin-amount">0 ₪</strong></div>
       <div>יעד: <strong id="admin-target">3,500 ₪</strong></div>
-      <div>רצף: <strong id="admin-streak">0 ימים</strong></div>
+      <div>רצף שמור: <strong id="admin-streak">0 ימים</strong></div>
       <div>ערך יום: <strong id="admin-daily">30 ₪</strong></div>
+      <div class="streak-hint" id="computed-streak-hint">רצף מחושב מהיסטוריה: --</div>
     </div>
 
-    <button class="btn btn-approve" id="approve-btn" onclick="approveDay()">✅ אשר יום מלא (+30 ₪)</button>
-    <button class="btn btn-half" id="half-btn" onclick="approveHalfDay()">🌗 חצי יום (+15 ₪, +0.5 לרצף)</button>
-    <button class="btn btn-cancel" onclick="cancelLastAction()">↩️ בטל פעולה אחרונה</button>
+    <button class="btn btn-approve action-btn" id="approve-btn" onclick="approveDay()" disabled>✅ אשר יום מלא (+30 ₪)</button>
+    <button class="btn btn-half action-btn" id="half-btn" onclick="approveHalfDay()" disabled>🌗 חצי יום (+15 ₪, +0.5 לרצף)</button>
+    <button class="btn btn-cancel action-btn" onclick="cancelLastAction()" disabled>↩️ בטל פעולה אחרונה</button>
 
     <div class="section-box">
       <h3 style="font-size:1.02rem; margin-bottom:10px; color:#e879f9;">🎁 הענקת בונוס חד-פעמי (Side Quest)</h3>
@@ -117,7 +128,7 @@
       <input type="number" id="bonus-amount" placeholder="למשל: 50">
       <label>סיבה (יוצג אצל הילד):</label>
       <input type="text" id="bonus-reason" placeholder="למשל: ציון מעולה במבחן / עזרה בבית">
-      <button class="btn btn-bonus" onclick="addBonus()">🏆 שלח בונוס לקרן</button>
+      <button class="btn btn-bonus action-btn" onclick="addBonus()" disabled>🏆 שלח בונוס לקרן</button>
     </div>
 
     <div class="section-box">
@@ -131,7 +142,13 @@
       <label>הודעת מוטיבציה / משימה במסך הילד:</label>
       <input type="text" id="input-note" placeholder="למשל: סיום שיעורי בית + 25 דקות אנגלית">
 
-      <button class="btn btn-save" onclick="saveSettings()">💾 שמור הגדרות</button>
+      <button class="btn btn-save action-btn" onclick="saveSettings()" disabled>💾 שמור הגדרות</button>
+    </div>
+
+    <div class="section-box">
+      <h3 style="font-size:1.02rem; margin-bottom:10px;">🛡️ תחזוקה וגיבוי</h3>
+      <button class="btn btn-secondary action-btn" onclick="exportBackupJson()" disabled>📥 הורד גיבוי JSON</button>
+      <button class="btn btn-secondary action-btn" onclick="syncStreakFromHistory()" disabled>🔄 סנכרן רצף שמור לפי היסטוריה</button>
     </div>
 
     <h3 style="font-size:1.02rem; margin-top:18px;">📅 היסטוריית פעולות</h3>
@@ -139,7 +156,7 @@
 
     <button style="background:none; border:none; color:#64748b; width:100%; margin-top:16px; cursor:pointer;" onclick="logout()">התנתק</button>
   </div>
-  <div class="version-tag">v2.3</div>
+  <div class="version-tag">v2.4</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -161,17 +178,43 @@
   const db = firebase.database();
 
   let globalData = {};
-  let lastSyncedStreak = null;
   let dataLoaded = false;
+  let activeRef = null;
+  let activeCallback = null;
+
+  function setActionButtonsEnabled(enabled) {
+    document.querySelectorAll('.action-btn').forEach(btn => {
+      btn.disabled = !enabled;
+    });
+  }
+
+  function setStatus(text) {
+    const el = document.getElementById('status-bar');
+    if (el) el.innerText = text;
+  }
+
+  function detachDataListener() {
+    if (activeRef && activeCallback) {
+      activeRef.off('value', activeCallback);
+    }
+    activeRef = null;
+    activeCallback = null;
+  }
 
   auth.onAuthStateChanged(user => {
+    detachDataListener();
+    dataLoaded = false;
+    setActionButtonsEnabled(false);
+
     if (user) {
       document.getElementById('auth-section').classList.add('hidden');
       document.getElementById('dashboard-section').classList.remove('hidden');
+      setStatus('טוען נתונים מהמסד...');
       loadData();
     } else {
       document.getElementById('auth-section').classList.remove('hidden');
       document.getElementById('dashboard-section').classList.add('hidden');
+      setStatus('ממתין להתחברות...');
     }
   });
 
@@ -182,7 +225,10 @@
     ).catch(err => alert("שגיאה: " + err.message));
   }
 
-  function logout() { auth.signOut(); }
+  function logout() {
+    detachDataListener();
+    auth.signOut();
+  }
 
   function forgotPassword() {
     const email = document.getElementById('email').value.trim();
@@ -289,7 +335,6 @@
     const todayKey = getIsraelDateInfo().dayKey;
     const latestDay = sortedDays[0];
 
-    // If the last study day isn't today, and skipping only Shabbat doesn't reach today, streak is broken.
     if (latestDay !== todayKey && !isGapOnlyShabbat(latestDay, todayKey)) {
       return 0;
     }
@@ -310,116 +355,144 @@
   }
 
   function loadData() {
-    db.ref('data').on('value', snapshot => {
+    activeRef = db.ref('data');
+    activeCallback = snapshot => {
       const val = snapshot.val();
-      if (!val) {
-        // Never write defaults over an empty read: a transient null
-        // (offline, permission hiccup) must not wipe real data.
+      if (!val || typeof val !== 'object') {
         dataLoaded = false;
+        setActionButtonsEnabled(false);
+        setStatus('לא התקבלו נתונים תקינים (כתיבה חסומה למניעת איפוס).');
         return;
       }
+
       dataLoaded = true;
       globalData = val;
+      setActionButtonsEnabled(true);
+      setStatus('מסונכרן בזמן אמת עם Firebase');
 
       const daily = Number(globalData.dailyValue) || 30;
       const half = Math.round(daily / 2);
       const target = Number(globalData.targetAmount) || 3500;
+      const savedStreak = Number(globalData.streak) || 0;
       const history = Array.isArray(globalData.history) ? globalData.history : [];
       const computedStreak = computeActiveStreak(history);
 
-      if (Number(globalData.streak) !== computedStreak && lastSyncedStreak !== computedStreak) {
-        lastSyncedStreak = computedStreak;
-        db.ref('data/streak').set(computedStreak);
-      }
-
-      document.getElementById('admin-amount').innerText = `${(globalData.currentAmount || 0).toLocaleString()} ₪`;
+      document.getElementById('admin-amount').innerText = `${(Number(globalData.currentAmount) || 0).toLocaleString()} ₪`;
       document.getElementById('admin-target').innerText = `${target.toLocaleString()} ₪`;
-      document.getElementById('admin-streak').innerText = `${computedStreak} ימים`;
+      document.getElementById('admin-streak').innerText = `${savedStreak} ימים`;
       document.getElementById('admin-daily').innerText = `${daily} ₪`;
+      document.getElementById('computed-streak-hint').innerText = `רצף מחושב מהיסטוריה: ${computedStreak} ימים (ללא איפוס אוטומטי)`;
       document.getElementById('approve-btn').innerText = `✅ אשר יום מלא (+${daily} ₪)`;
       document.getElementById('half-btn').innerText = `🌗 חצי יום (+${half} ₪, +0.5 לרצף)`;
 
-      document.getElementById('input-target').value = target;
-      document.getElementById('input-daily').value = daily;
-      document.getElementById('input-note').value = globalData.customNote || "";
+      const targetInput = document.getElementById('input-target');
+      const dailyInput = document.getElementById('input-daily');
+      const noteInput = document.getElementById('input-note');
+      if (document.activeElement !== targetInput) targetInput.value = target;
+      if (document.activeElement !== dailyInput) dailyInput.value = daily;
+      if (document.activeElement !== noteInput) noteInput.value = globalData.customNote || "";
 
       renderHistory(history);
+    };
+
+    activeRef.on('value', activeCallback, err => {
+      dataLoaded = false;
+      setActionButtonsEnabled(false);
+      setStatus('שגיאת הרשאה או חיבור ל-Firebase: ' + err.message);
+    });
+  }
+
+  function runDataTransaction(mutator, successMessage) {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
+
+    db.ref('data').transaction(current => {
+      if (!current || typeof current !== 'object') return; // Abort if empty/null
+      return mutator(current);
+    }, (error, committed, snapshot) => {
+      if (error) {
+        alert("שגיאה בעדכון המסד: " + error.message);
+      } else if (!committed) {
+        alert("העדכון בוטל כי הנתונים במסד לא היו זמינים.");
+      } else if (successMessage) {
+        alert(successMessage);
+      }
     });
   }
 
   function approveDay() {
-    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
-    const daily = Number(globalData.dailyValue) || 30;
-    const newAmount = (globalData.currentAmount || 0) + daily;
     const { dayKey, dateStr, isoDate, isShabbat } = getIsraelDateInfo();
+    let addedAmount = 30;
 
-    const streakDelta = isShabbat ? 0 : 1;
-    const history = Array.isArray(globalData.history) ? [...globalData.history] : [];
-    history.unshift({
-      dayKey,
-      date: dateStr,
-      isoDate,
-      added: daily,
-      type: 'approval',
-      reason: isShabbat ? 'יום מלא (שבת — ללא הוספת רצף)' : 'יום מלא',
-      streakDelta
-    });
+    runDataTransaction(curr => {
+      const daily = Number(curr.dailyValue) || 30;
+      addedAmount = daily;
+      const history = Array.isArray(curr.history) ? [...curr.history] : [];
+      const streakDelta = isShabbat ? 0 : 1;
 
-    const newStreak = computeActiveStreak(history);
-    lastSyncedStreak = newStreak;
+      history.unshift({
+        dayKey,
+        date: dateStr,
+        isoDate,
+        added: daily,
+        type: 'approval',
+        reason: isShabbat ? 'יום מלא (שבת — ללא הוספת רצף)' : 'יום מלא',
+        streakDelta
+      });
 
-    db.ref('data').update({
-      currentAmount: newAmount,
-      streak: newStreak,
-      history
-    }).then(() => alert(`אושר! נוספו +${daily} ₪ בדרך ל-ROG Ally 🎮`));
+      return {
+        ...curr,
+        currentAmount: (Number(curr.currentAmount) || 0) + daily,
+        streak: computeActiveStreak(history),
+        history
+      };
+    }, () => `אושר! נוספו +${addedAmount} ₪ בדרך ל-ROG Ally 🎮` ? undefined : undefined);
   }
 
   function approveHalfDay() {
-    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
-    const daily = Number(globalData.dailyValue) || 30;
-    const half = Math.round(daily / 2);
-    const newAmount = (globalData.currentAmount || 0) + half;
     const { dayKey, dateStr, isoDate, isShabbat } = getIsraelDateInfo();
 
-    const streakDelta = isShabbat ? 0 : 0.5;
-    const history = Array.isArray(globalData.history) ? [...globalData.history] : [];
-    history.unshift({
-      dayKey,
-      date: dateStr,
-      isoDate,
-      added: half,
-      type: 'half',
-      reason: isShabbat ? 'חצי יום (שבת — ללא הוספת רצף)' : 'חצי יום',
-      streakDelta
-    });
+    runDataTransaction(curr => {
+      const daily = Number(curr.dailyValue) || 30;
+      const half = Math.round(daily / 2);
+      const history = Array.isArray(curr.history) ? [...curr.history] : [];
+      const streakDelta = isShabbat ? 0 : 0.5;
 
-    const newStreak = computeActiveStreak(history);
-    lastSyncedStreak = newStreak;
+      history.unshift({
+        dayKey,
+        date: dateStr,
+        isoDate,
+        added: half,
+        type: 'half',
+        reason: isShabbat ? 'חצי יום (שבת — ללא הוספת רצף)' : 'חצי יום',
+        streakDelta
+      });
 
-    db.ref('data').update({
-      currentAmount: newAmount,
-      streak: newStreak,
-      history
-    }).then(() => alert(isShabbat ? `אושר חצי יום בשבת! נוספו +${half} ₪ (שבת לא מוסיפה לרצף)` : `אושר חצי יום! נוספו +${half} ₪ ו-+0.5 לרצף 🌗`));
+      return {
+        ...curr,
+        currentAmount: (Number(curr.currentAmount) || 0) + half,
+        streak: computeActiveStreak(history),
+        history
+      };
+    }, "אושר חצי יום! הנתונים עודכנו בטרנזקציה 🌗");
   }
 
   function addBonus() {
-    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const amount = Number(document.getElementById('bonus-amount').value);
     const reason = document.getElementById('bonus-reason').value.trim() || 'בונוס התמדה מיוחד!';
     if (!amount || amount <= 0) return alert("נא להזין סכום בונוס גדול מ-0.");
 
-    const newAmount = (globalData.currentAmount || 0) + amount;
     const { dayKey, dateStr, isoDate } = getIsraelDateInfo();
 
-    const history = Array.isArray(globalData.history) ? [...globalData.history] : [];
-    history.unshift({ dayKey, date: dateStr, isoDate, added: amount, type: 'bonus', reason, streakDelta: 0 });
+    runDataTransaction(curr => {
+      const history = Array.isArray(curr.history) ? [...curr.history] : [];
+      history.unshift({ dayKey, date: dateStr, isoDate, added: amount, type: 'bonus', reason, streakDelta: 0 });
 
-    db.ref('data').update({
-      currentAmount: newAmount,
-      history
-    }).then(() => {
+      return {
+        ...curr,
+        currentAmount: (Number(curr.currentAmount) || 0) + amount,
+        history
+      };
+    }, () => {
       document.getElementById('bonus-amount').value = '';
       document.getElementById('bonus-reason').value = '';
       alert(`בונוס של +${amount} ₪ נשלח לקרן! 🎁`);
@@ -427,36 +500,60 @@
   }
 
   function cancelLastAction() {
-    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
-    const history = Array.isArray(globalData.history) ? [...globalData.history] : [];
-    if (history.length === 0) return alert("אין פעולות לביטול.");
-    const last = history[0];
-    if (!confirm(`לבטל את הפעולה האחרונה (+${last.added} ₪ - ${last.reason || last.type})?`)) return;
+    const historyPreview = Array.isArray(globalData.history) ? globalData.history : [];
+    if (historyPreview.length === 0) return alert("אין פעולות לביטול.");
+    const lastPreview = historyPreview[0];
+    if (!confirm(`לבטל את הפעולה האחרונה (+${lastPreview.added} ₪ - ${lastPreview.reason || lastPreview.type})?`)) return;
 
-    history.shift();
-    const newStreak = computeActiveStreak(history);
-    lastSyncedStreak = newStreak;
-
-    db.ref('data').update({
-      currentAmount: Math.max(0, (globalData.currentAmount || 0) - last.added),
-      streak: newStreak,
-      history
-    });
+    runDataTransaction(curr => {
+      const history = Array.isArray(curr.history) ? [...curr.history] : [];
+      if (history.length === 0) return curr;
+      const last = history.shift();
+      return {
+        ...curr,
+        currentAmount: Math.max(0, (Number(curr.currentAmount) || 0) - (Number(last.added) || 0)),
+        streak: computeActiveStreak(history),
+        history
+      };
+    }, "הפעולה האחרונה בוטלה.");
   }
 
   function saveSettings() {
-    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
     const newTarget = Number(document.getElementById('input-target').value);
     const newDaily = Number(document.getElementById('input-daily').value);
     const newNote = document.getElementById('input-note').value.trim();
 
     if (newTarget <= 0 || newDaily <= 0) return alert("הסכומים חייבים להיות גדולים מ-0.");
 
-    db.ref('data').update({
+    runDataTransaction(curr => ({
+      ...curr,
       targetAmount: newTarget,
       dailyValue: newDaily,
       customNote: newNote
-    }).then(() => alert("ההגדרות נשמרו והתעדכנו מיד אצל הילד!"));
+    }), "ההגדרות נשמרו והתעדכנו מיד אצל הילד!");
+  }
+
+  function syncStreakFromHistory() {
+    if (!dataLoaded) return alert("הנתונים עדיין לא נטענו.");
+    const history = Array.isArray(globalData.history) ? globalData.history : [];
+    const computed = computeActiveStreak(history);
+    if (!confirm(`לעדכן את הרצף השמור ב-Firebase ל-${computed} ימים לפי ההיסטוריה?`)) return;
+
+    db.ref('data/streak').set(computed)
+      .then(() => alert(`הרצף השמור עודכן ל-${computed} ימים.`))
+      .catch(err => alert("שגיאה: " + err.message));
+  }
+
+  function exportBackupJson() {
+    if (!dataLoaded) return alert("אין נתונים טעונים לגיבוי.");
+    const stamp = getIsraelDateInfo().dayKey;
+    const blob = new Blob([JSON.stringify(globalData, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `rog-ally-backup-${stamp}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   function renderHistory(history) {
