@@ -115,6 +115,7 @@
       <div>יעד: <strong id="admin-target">3,500 ₪</strong></div>
       <div>רצף שמור: <strong id="admin-streak">0 ימים</strong></div>
       <div>ערך יום: <strong id="admin-daily">30 ₪</strong></div>
+      <div style="grid-column:1 / -1;">שיא רצף: <strong id="admin-best">0 ימים</strong></div>
       <div class="streak-hint" id="computed-streak-hint">רצף מחושב מהיסטוריה: --</div>
     </div>
 
@@ -129,6 +130,17 @@
       <label>סיבה (יוצג אצל הילד):</label>
       <input type="text" id="bonus-reason" placeholder="למשל: ציון מעולה במבחן / עזרה בבית">
       <button class="btn btn-bonus action-btn" onclick="addBonus()" disabled>🏆 שלח בונוס לקרן</button>
+    </div>
+
+    <div class="section-box">
+      <h3 style="font-size:1.02rem; margin-bottom:10px;">🏖️ חגים וחופשות (לא שוברים רצף)</h3>
+      <label>מתאריך:</label>
+      <input type="date" id="off-from">
+      <label>עד תאריך (ריק = יום אחד):</label>
+      <input type="date" id="off-to">
+      <button class="btn btn-save action-btn" onclick="setDaysOff(true)" disabled>סמן כחופש</button>
+      <button class="btn btn-secondary action-btn" onclick="setDaysOff(false)" disabled>בטל סימון</button>
+      <div class="status-bar" id="off-summary"></div>
     </div>
 
     <div class="section-box">
@@ -156,7 +168,7 @@
 
     <button style="background:none; border:none; color:#64748b; width:100%; margin-top:16px; cursor:pointer;" onclick="logout()">התנתק</button>
   </div>
-  <div class="version-tag">v2.4</div>
+  <div class="version-tag">v2.7</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -179,12 +191,13 @@
 
   let globalData = {};
   let dataLoaded = false;
+  let busy = false;
   let activeRef = null;
   let activeCallback = null;
 
   function setActionButtonsEnabled(enabled) {
     document.querySelectorAll('.action-btn').forEach(btn => {
-      btn.disabled = !enabled;
+      btn.disabled = !enabled || busy;
     });
   }
 
@@ -246,7 +259,7 @@
       day: '2-digit',
       hour: '2-digit',
       minute: '2-digit',
-      hour12: false
+      hourCycle: 'h23'
     }).formatToParts(dateObj);
 
     const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
@@ -294,26 +307,11 @@
     return utcDateToDayKey(dt);
   }
 
-  function prevNonShabbatDayKey(dayKey) {
-    let candidate = addDaysToDayKey(dayKey, -1);
-    while (dayKeyToUtcDate(candidate).getUTCDay() === 6) {
-      candidate = addDaysToDayKey(candidate, -1);
-    }
-    return candidate;
+  function isOffDay(dayKey, daysOff) {
+    return dayKeyToUtcDate(dayKey).getUTCDay() === 6 || !!daysOff[dayKey];
   }
 
-  function isGapOnlyShabbat(olderDayKey, newerDayKey) {
-    let cursor = addDaysToDayKey(olderDayKey, 1);
-    while (cursor < newerDayKey) {
-      if (dayKeyToUtcDate(cursor).getUTCDay() !== 6) {
-        return false;
-      }
-      cursor = addDaysToDayKey(cursor, 1);
-    }
-    return true;
-  }
-
-  function computeActiveStreak(history) {
+  function computeActiveStreak(history, daysOff = {}) {
     if (!Array.isArray(history) || history.length === 0) return 0;
 
     const byDay = new Map();
@@ -331,27 +329,39 @@
 
     if (byDay.size === 0) return 0;
 
-    const sortedDays = Array.from(byDay.keys()).sort().reverse();
     const todayKey = getIsraelDateInfo().dayKey;
-    const latestDay = sortedDays[0];
-
-    if (latestDay !== todayKey && !isGapOnlyShabbat(latestDay, todayKey)) {
-      return 0;
-    }
-
+    const firstDay = Array.from(byDay.keys()).sort()[0];
+    let cursor = todayKey;
     let streak = 0;
-    let expectedDay = latestDay;
 
-    for (const dayKey of sortedDays) {
-      if (dayKey === expectedDay) {
-        streak += byDay.get(dayKey);
-        expectedDay = prevNonShabbatDayKey(expectedDay);
-      } else if (dayKey < expectedDay) {
-        break;
-      }
+    // הולכים אחורה יום אחר יום. היום עצמו לא שובר רצף, וגם לא שבת או יום חופש
+    while (cursor >= firstDay) {
+      if (byDay.has(cursor)) streak += byDay.get(cursor);
+      else if (cursor !== todayKey && !isOffDay(cursor, daysOff)) break;
+      cursor = addDaysToDayKey(cursor, -1);
     }
 
     return Number(streak.toFixed(1));
+  }
+
+  function computeBestStreak(history, daysOff = {}) {
+    const byDay = new Map();
+    for (const item of history) {
+      if (!item || (item.type !== 'approval' && item.type !== 'half')) continue;
+      const dayKey = parseDayKey(item);
+      if (!dayKey) continue;
+      const delta = typeof item.streakDelta === 'number' ? item.streakDelta : (item.type === 'approval' ? 1 : 0.5);
+      byDay.set(dayKey, (byDay.get(dayKey) || 0) + delta);
+    }
+
+    const days = Array.from(byDay.keys()).sort();
+    let best = 0, run = 0;
+    for (let day = days[0]; day && day <= days[days.length - 1]; day = addDaysToDayKey(day, 1)) {
+      if (byDay.has(day)) run += byDay.get(day);
+      else if (!isOffDay(day, daysOff)) run = 0;
+      best = Math.max(best, run);
+    }
+    return Number(best.toFixed(1));
   }
 
   function loadData() {
@@ -375,13 +385,14 @@
       const target = Number(globalData.targetAmount) || 3500;
       const savedStreak = Number(globalData.streak) || 0;
       const history = Array.isArray(globalData.history) ? globalData.history : [];
-      const computedStreak = computeActiveStreak(history);
+      const computedStreak = computeActiveStreak(history, globalData.daysOff || {});
 
       document.getElementById('admin-amount').innerText = `${(Number(globalData.currentAmount) || 0).toLocaleString()} ₪`;
       document.getElementById('admin-target').innerText = `${target.toLocaleString()} ₪`;
       document.getElementById('admin-streak').innerText = `${savedStreak} ימים`;
+      document.getElementById('admin-best').innerText = `${computeBestStreak(history, globalData.daysOff || {})} ימים`;
       document.getElementById('admin-daily').innerText = `${daily} ₪`;
-      document.getElementById('computed-streak-hint').innerText = `רצף מחושב מהיסטוריה: ${computedStreak} ימים (ללא איפוס אוטומטי)`;
+      document.getElementById('computed-streak-hint').innerText = `רצף מחושב מהיסטוריה: ${computedStreak} ימים`;
       document.getElementById('approve-btn').innerText = `✅ אשר יום מלא (+${daily} ₪)`;
       document.getElementById('half-btn').innerText = `🌗 חצי יום (+${half} ₪, +0.5 לרצף)`;
 
@@ -391,6 +402,12 @@
       if (document.activeElement !== targetInput) targetInput.value = target;
       if (document.activeElement !== dailyInput) dailyInput.value = daily;
       if (document.activeElement !== noteInput) noteInput.value = globalData.customNote || "";
+
+      const today = getIsraelDateInfo().dayKey;
+      const upcoming = Object.keys(globalData.daysOff || {}).filter(k => k >= today).sort();
+      document.getElementById('off-summary').innerText = upcoming.length
+        ? `ימי חופש מהיום והלאה: ${upcoming.length} (הקרוב: ${upcoming[0].split('-').reverse().join('/')})`
+        : 'אין ימי חופש מסומנים קדימה';
 
       renderHistory(history);
     };
@@ -405,22 +422,36 @@
   function runDataTransaction(mutator, successMessage) {
     if (!dataLoaded) return alert("הנתונים עדיין לא נטענו מהמסד. חכה רגע ונסה שוב.");
 
+    if (busy) return;
+    busy = true;
+    setActionButtonsEnabled(false);
     db.ref('data').transaction(current => {
       if (!current || typeof current !== 'object') return; // Abort if empty/null
       return mutator(current);
-    }, (error, committed, snapshot) => {
+    }, (error, committed) => {
+      busy = false;
+      setActionButtonsEnabled(dataLoaded);
       if (error) {
         alert("שגיאה בעדכון המסד: " + error.message);
       } else if (!committed) {
-        alert("העדכון בוטל כי הנתונים במסד לא היו זמינים.");
+        alert("העדכון בוטל: הנתונים השתנו או לא היו זמינים. נסה שוב.");
+      } else if (typeof successMessage === 'function') {
+        successMessage();
       } else if (successMessage) {
         alert(successMessage);
       }
     });
   }
 
+  function confirmIfAlreadyApproved(dayKey) {
+    const history = Array.isArray(globalData.history) ? globalData.history : [];
+    const exists = history.some(h => (h.type === 'approval' || h.type === 'half') && parseDayKey(h) === dayKey);
+    return !exists || confirm('כבר יש אישור להיום. להוסיף עוד אחד?');
+  }
+
   function approveDay() {
     const { dayKey, dateStr, isoDate, isShabbat } = getIsraelDateInfo();
+    if (!confirmIfAlreadyApproved(dayKey)) return;
     let addedAmount = 30;
 
     runDataTransaction(curr => {
@@ -442,14 +473,15 @@
       return {
         ...curr,
         currentAmount: (Number(curr.currentAmount) || 0) + daily,
-        streak: computeActiveStreak(history),
+        streak: computeActiveStreak(history, curr.daysOff || {}),
         history
       };
-    }, () => `אושר! נוספו +${addedAmount} ₪ בדרך ל-ROG Ally 🎮` ? undefined : undefined);
+    }, () => alert(`אושר! נוספו +${addedAmount} ₪ בדרך ל-ROG Ally 🎮`));
   }
 
   function approveHalfDay() {
     const { dayKey, dateStr, isoDate, isShabbat } = getIsraelDateInfo();
+    if (!confirmIfAlreadyApproved(dayKey)) return;
 
     runDataTransaction(curr => {
       const daily = Number(curr.dailyValue) || 30;
@@ -470,7 +502,7 @@
       return {
         ...curr,
         currentAmount: (Number(curr.currentAmount) || 0) + half,
-        streak: computeActiveStreak(history),
+        streak: computeActiveStreak(history, curr.daysOff || {}),
         history
       };
     }, "אושר חצי יום! הנתונים עודכנו בטרנזקציה 🌗");
@@ -508,14 +540,32 @@
     runDataTransaction(curr => {
       const history = Array.isArray(curr.history) ? [...curr.history] : [];
       if (history.length === 0) return curr;
+      if (history[0].date !== lastPreview.date || history[0].added !== lastPreview.added) return;
       const last = history.shift();
       return {
         ...curr,
         currentAmount: Math.max(0, (Number(curr.currentAmount) || 0) - (Number(last.added) || 0)),
-        streak: computeActiveStreak(history),
+        streak: computeActiveStreak(history, curr.daysOff || {}),
         history
       };
     }, "הפעולה האחרונה בוטלה.");
+  }
+
+  function setDaysOff(isOff) {
+    const from = document.getElementById('off-from').value;
+    const to = document.getElementById('off-to').value || from;
+    if (!from || to < from) return alert("בחר טווח תאריכים תקין.");
+    if (addDaysToDayKey(from, 90) < to) return alert("אפשר לסמן עד 90 ימים בכל פעם.");
+
+    runDataTransaction(curr => {
+      const daysOff = { ...(curr.daysOff || {}) };
+      for (let day = from; day <= to; day = addDaysToDayKey(day, 1)) {
+        if (isOff) daysOff[day] = true;
+        else delete daysOff[day];
+      }
+      const history = Array.isArray(curr.history) ? curr.history : [];
+      return { ...curr, daysOff, streak: computeActiveStreak(history, daysOff) };
+    }, isOff ? "ימי החופש נשמרו." : "הסימון בוטל.");
   }
 
   function saveSettings() {
@@ -536,7 +586,7 @@
   function syncStreakFromHistory() {
     if (!dataLoaded) return alert("הנתונים עדיין לא נטענו.");
     const history = Array.isArray(globalData.history) ? globalData.history : [];
-    const computed = computeActiveStreak(history);
+    const computed = computeActiveStreak(history, globalData.daysOff || {});
     if (!confirm(`לעדכן את הרצף השמור ב-Firebase ל-${computed} ימים לפי ההיסטוריה?`)) return;
 
     db.ref('data/streak').set(computed)
@@ -564,7 +614,12 @@
       const color = item.type === 'bonus' ? '#e879f9' : (item.type === 'half' ? '#fbbf24' : '#38ef7d');
       const div = document.createElement('div');
       div.className = 'history-item';
-      div.innerHTML = `<span>${icon} ${item.date} — ${item.reason || ''}</span><strong style="color:${color};">+${item.added} ₪</strong>`;
+      const label = document.createElement('span');
+      label.textContent = `${icon} ${item.date} — ${item.reason || ''}`;
+      const sum = document.createElement('strong');
+      sum.style.color = color;
+      sum.textContent = `+${item.added} ₪`;
+      div.append(label, sum);
       container.appendChild(div);
     });
   }

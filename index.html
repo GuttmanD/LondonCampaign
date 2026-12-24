@@ -285,6 +285,10 @@
         <div class="stat-label">זמן משוער לפתיחת קופסה</div>
         <div class="stat-value" id="eta-text">--</div>
       </div>
+      <div class="stat-card" style="grid-column:1 / -1;">
+        <div class="stat-label">שיא רצף 🏅</div>
+        <div class="stat-value" id="best-streak">0 ימים</div>
+      </div>
     </div>
 
     <div class="progress-container">
@@ -300,7 +304,7 @@
     <h3 style="margin-bottom:10px;">🏅 Achievements בדרך ל-ROG Ally</h3>
     <div class="milestones" id="milestones-list"></div>
   </div>
-  <div class="version-tag">v2.4</div>
+  <div class="version-tag">v2.7</div>
 </div>
 
 <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
@@ -338,23 +342,137 @@
     auth.signInWithEmailAndPassword(email, pass).catch(e => alert("שגיאה בהתחברות: " + e.message));
   }
 
+  function getIsraelDateInfo(dateObj = new Date()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jerusalem',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23'
+    }).formatToParts(dateObj);
+
+    const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+    const dayKey = `${map.year}-${map.month}-${map.day}`;
+    const [y, m, d] = dayKey.split('-').map(Number);
+    const utcDate = new Date(Date.UTC(y, m - 1, d));
+    const isShabbat = utcDate.getUTCDay() === 6;
+
+    const dateStr = `${Number(map.day)}/${Number(map.month)}/${map.year} ${Number(map.hour)}:${map.minute}`;
+    const isoDate = dateObj.toLocaleDateString('he-IL', { timeZone: 'Asia/Jerusalem' });
+
+    return { dayKey, dateStr, isoDate, isShabbat };
+  }
+
+  function parseDayKey(item) {
+    if (item && typeof item.dayKey === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.dayKey)) {
+      return item.dayKey;
+    }
+    if (item && typeof item.date === 'string') {
+      const match = item.date.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (match) {
+        const d = String(match[1]).padStart(2, '0');
+        const m = String(match[2]).padStart(2, '0');
+        return `${match[3]}-${m}-${d}`;
+      }
+    }
+    return null;
+  }
+
+  function dayKeyToUtcDate(dayKey) {
+    const [y, m, d] = dayKey.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d));
+  }
+
+  function utcDateToDayKey(utcDate) {
+    const y = utcDate.getUTCFullYear();
+    const m = String(utcDate.getUTCMonth() + 1).padStart(2, '0');
+    const d = String(utcDate.getUTCDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function addDaysToDayKey(dayKey, deltaDays) {
+    const dt = dayKeyToUtcDate(dayKey);
+    dt.setUTCDate(dt.getUTCDate() + deltaDays);
+    return utcDateToDayKey(dt);
+  }
+
+  function isOffDay(dayKey, daysOff) {
+    return dayKeyToUtcDate(dayKey).getUTCDay() === 6 || !!daysOff[dayKey];
+  }
+
+  function computeActiveStreak(history, daysOff = {}) {
+    if (!Array.isArray(history) || history.length === 0) return 0;
+
+    const byDay = new Map();
+    for (const item of history) {
+      if (!item || (item.type !== 'approval' && item.type !== 'half')) continue;
+      const dayKey = parseDayKey(item);
+      if (!dayKey) continue;
+
+      const delta = typeof item.streakDelta === 'number'
+        ? item.streakDelta
+        : (item.type === 'approval' ? 1 : 0.5);
+
+      byDay.set(dayKey, (byDay.get(dayKey) || 0) + delta);
+    }
+
+    if (byDay.size === 0) return 0;
+
+    const todayKey = getIsraelDateInfo().dayKey;
+    const firstDay = Array.from(byDay.keys()).sort()[0];
+    let cursor = todayKey;
+    let streak = 0;
+
+    // הולכים אחורה יום אחר יום. היום עצמו לא שובר רצף, וגם לא שבת או יום חופש
+    while (cursor >= firstDay) {
+      if (byDay.has(cursor)) streak += byDay.get(cursor);
+      else if (cursor !== todayKey && !isOffDay(cursor, daysOff)) break;
+      cursor = addDaysToDayKey(cursor, -1);
+    }
+
+    return Number(streak.toFixed(1));
+  }
+
+  function computeBestStreak(history, daysOff = {}) {
+    const byDay = new Map();
+    for (const item of history) {
+      if (!item || (item.type !== 'approval' && item.type !== 'half')) continue;
+      const dayKey = parseDayKey(item);
+      if (!dayKey) continue;
+      const delta = typeof item.streakDelta === 'number' ? item.streakDelta : (item.type === 'approval' ? 1 : 0.5);
+      byDay.set(dayKey, (byDay.get(dayKey) || 0) + delta);
+    }
+
+    const days = Array.from(byDay.keys()).sort();
+    let best = 0, run = 0;
+    for (let day = days[0]; day && day <= days[days.length - 1]; day = addDaysToDayKey(day, 1)) {
+      if (byDay.has(day)) run += byDay.get(day);
+      else if (!isOffDay(day, daysOff)) run = 0;
+      best = Math.max(best, run);
+    }
+    return Number(best.toFixed(1));
+  }
+
   function startListening() {
     db.ref('data').on('value', (snapshot) => {
       const data = snapshot.val() || {};
       const target = data.targetAmount || 3500;
       const current = data.currentAmount || 0;
-      const streak = data.streak || 0;
       const dailyValue = data.dailyValue || 30;
       const history = data.history || [];
+      const streak = computeActiveStreak(history, data.daysOff || {});
       const note = data.customNote || "כל יום לימודים טוען עוד כוח בדרך לקונסולה!";
 
       document.getElementById('custom-note').innerText = note;
       document.getElementById('current-amount').innerText = `${current.toLocaleString()} / ${target.toLocaleString()} ₪`;
+      document.getElementById('best-streak').innerText = `${computeBestStreak(history, data.daysOff || {})} ימים`;
       document.getElementById('streak').innerText = `${streak} ימים`;
 
-      const todayStr = new Date().toLocaleDateString('he-IL');
+      const todayKey = getIsraelDateInfo().dayKey;
       const earnedToday = history
-        .filter(h => h.isoDate === todayStr)
+        .filter(h => parseDayKey(h) === todayKey)
         .reduce((sum, h) => sum + (h.added || 0), 0);
 
       const dailyBanner = document.getElementById('daily-earned-banner');
@@ -365,7 +483,8 @@
         dailyBanner.style.display = 'none';
       }
 
-      const latestBonus = history.find(h => h.type === 'bonus');
+      // בונוס מוצג ביום שניתן ובשני הימים שאחריו
+      const latestBonus = history.find(h => h.type === 'bonus' && parseDayKey(h) >= addDaysToDayKey(todayKey, -2));
       const bonusBanner = document.getElementById('bonus-banner');
       if (latestBonus) {
         bonusBanner.style.display = 'block';
@@ -396,10 +515,15 @@
       if (remaining === 0) {
         document.getElementById('eta-text').innerText = "מוכן להזמנה! 📦";
       } else {
-        const recentCount = Math.max(history.filter(h => h.type !== 'bonus').slice(0, 30).length, 15);
-        const monthlyPace = recentCount * dailyValue;
-        const months = (remaining / monthlyPace).toFixed(1);
-        document.getElementById('eta-text').innerText = `כ-${months} חודשים`;
+        // קצב לפי 30 הימים האחרונים (בלי בונוסים)
+        const studied = history.filter(h => h.type !== 'bonus' && parseDayKey(h));
+        const firstDay = studied.map(parseDayKey).sort()[0] || todayKey;
+        const span = Math.min(30, Math.round((dayKeyToUtcDate(todayKey) - dayKeyToUtcDate(firstDay)) / 86400000) + 1);
+        const since = addDaysToDayKey(todayKey, -29);
+        const earned = studied.filter(h => parseDayKey(h) >= since).reduce((sum, h) => sum + (h.added || 0), 0);
+        // בשבועיים הראשונים אין מספיק נתונים, אז מניחים 26 ימי לימוד בחודש
+        const monthlyPace = span >= 14 && earned > 0 ? earned * 30 / span : dailyValue * 26;
+        document.getElementById('eta-text').innerText = `כ-${(remaining / monthlyPace).toFixed(1)} חודשים`;
       }
 
       const listEl = document.getElementById('milestones-list');
@@ -425,8 +549,16 @@
       } else {
         celBox.style.display = 'none';
       }
-    });
+    }, err => alert("שגיאה בטעינת הנתונים: " + err.message));
   }
+
+  // כשחוזרים לדף (למשל ביום חדש) מחשבים הכול מחדש
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && auth.currentUser) {
+      db.ref('data').off('value');
+      startListening();
+    }
+  });
 </script>
 </body>
 </html>
